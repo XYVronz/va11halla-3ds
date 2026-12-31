@@ -29,7 +29,7 @@ CIA_TOOLS_DIR = os.path.join(TOOLS_DIR, "cia_tools")
 META_DIR = os.path.join(ROOT_DIR, "meta")
 
 MAKEROM_URL = "https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.19.0/makerom-v0.19.0-win_x86_64.zip"
-BANNERTOOL_URL = "https://github.com/Steveice10/bannertool/releases/download/1.2.2/bannertool.zip"
+BANNERTOOL_URL = "https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip"
 
 
 def detect_steam_game_dirs() -> list[str]:
