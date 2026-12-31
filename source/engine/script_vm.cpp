@@ -344,8 +344,9 @@ void ScriptVM::applyShow(const std::string& xStr, const std::string& sprName) {
     if (raw.rfind("sprite_", 0) != 0) return;
     std::string key = raw.substr(7);
 
-    // 序章柯基犬别名归一化
+    // 序章柯基犬与原版剧本拼写别名归一化
     if (key == "doge_a" || key == "doge_b") key = "doge";
+    if (key == "brien") key = "brian";
 
     float rawX = static_cast<float>(std::atoi(xStr.c_str()));
     float screenX = rawX * (400.0f / 424.0f) + 8.0f;
@@ -377,11 +378,14 @@ void ScriptVM::applyXS(const std::string& key, const std::string& val) {
         if (lp == "dan" || lp == "dana") return "dana";
         if (lp == "d" || lp == "don" || lp == "donovan") return "donovan";
         if (lp == "an" || lp == "anna") return "anna";
+        if (lp == "in" || lp == "ing" || lp == "ingram") return "ingram";
+        if (lp == "tom" || lp == "tomcat") return "tomcat";
+        if (lp == "brien") return "brian";
         if (lp == "stel" || lp == "stella") return "stella";
         if (lp == "strea" || lp == "stream") return "stream";
         if (lp == "doro" || lp == "dorothy") return "doro";
         if (lp == "virg" || lp == "virgilio") return "virgilio";
-        if (lp == "na") return "doge";
+        if (lp == "na") return "nacho";
         return lp;
     };
 
@@ -395,7 +399,7 @@ void ScriptVM::applyXS(const std::string& key, const std::string& val) {
     } else if (key.size() > 4 && key.substr(key.size() - 4) == "hide") {
         std::string ck = resolveCharKey(key.substr(0, key.size() - 4));
         if (m_chars.count(ck) && val == "1") m_chars[ck].visible = false;
-        if (ck == "rad" && m_chars.count("doge") && val == "1") m_chars["doge"].visible = false;
+        if ((ck == "rad" || ck == "nacho") && m_chars.count("doge") && val == "1") m_chars["doge"].visible = false;
     }
 }
 

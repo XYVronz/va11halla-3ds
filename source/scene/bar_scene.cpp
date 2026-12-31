@@ -631,12 +631,17 @@ void BarScene::renderTop(AssetLoader& assets, const BitmapFont& font, const Audi
 
                 if (!eyesName.empty()) {
                     if (const VTexSprite* eyes = assets.getSprite(eyesName, false)) {
-                        C2D_DrawImageAt(eyes->image, drawX, drawY, 0.35f, nullptr, 1.0f, 1.0f);
+                        // 仅叠加与主体等尺寸的全画幅眼睛图层，避免 ingram_eyes/kira_eyes 等局部裁切块错位飘在左上角
+                        if (eyes->orig_w == body->orig_w && eyes->orig_h == body->orig_h) {
+                            C2D_DrawImageAt(eyes->image, drawX, drawY, 0.35f, nullptr, 1.0f, 1.0f);
+                        }
                     }
                 }
                 if (!lipsName.empty()) {
                     if (const VTexSprite* lips = assets.getSprite(lipsName, false)) {
-                        C2D_DrawImageAt(lips->image, drawX, drawY, 0.40f, nullptr, 1.0f, 1.0f);
+                        if (lips->orig_w == body->orig_w && lips->orig_h == body->orig_h) {
+                            C2D_DrawImageAt(lips->image, drawX, drawY, 0.40f, nullptr, 1.0f, 1.0f);
+                        }
                     }
                 }
             }
