@@ -291,7 +291,7 @@ def convert_game(
         makerom, bannertool = ensure_cia_tools(log_fn)
 
         run_step([py, os.path.join(TOOLS_DIR, "make_cia_assets.py"),
-                  "--assets-dir", work_dir, "--meta-dir", meta_work], log_fn)
+                  "--game-dir", game_dir, "--assets-dir", work_dir, "--meta-dir", meta_work], log_fn)
 
         icon_icn = os.path.join(meta_work, "icon.icn")
         banner_bnr = os.path.join(meta_work, "banner.bnr")
