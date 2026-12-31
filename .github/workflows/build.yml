@@ -1,0 +1,48 @@
+name: Build Clean-Room 3DS Engine & Converter Release
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install 3DS OGG/Tremor libraries
+        run: |
+          dkp-pacman -Sy --noconfirm 3ds-libogg 3ds-libvorbisidec
+
+      - name: Build clean-room va11halla-3ds.elf and .3dsx
+        run: |
+          make ENABLE_OGG=1 -j$(nproc)
+
+      - name: Package copyright-free Converter Release ZIP
+        run: |
+          mkdir -p release_stage/prebuilt release_stage/tools release_stage/meta
+          cp va11halla-3ds.elf release_stage/prebuilt/
+          cp va11halla-3ds.3dsx release_stage/prebuilt/
+          cp VA11HallA_3DS_Converter.py release_stage/
+          cp 一键转换正版为CIA.bat release_stage/
+          cp README.md LICENSE release_stage/
+          cp meta/va11halla.rsf release_stage/meta/
+          cp tools/pica_tex.py tools/build_font.py tools/extract_assets.py \
+             tools/build_script_index.py tools/extract_authentic_extras.py \
+             tools/extract_title_intro.py tools/extract_story_flow_assets.py \
+             tools/extract_tablet_ui.py tools/extract_bar_ui.py \
+             tools/make_cia_assets.py release_stage/tools/
+          cd release_stage && zip -r ../VA11HallA-3DS-Converter-Win64.zip .
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VA11HallA-3DS-Converter-Win64
+          path: VA11HallA-3DS-Converter-Win64.zip

@@ -1,0 +1,32 @@
+MIT License
+
+Copyright (c) 2026 VA-11 Hall-A 3DS Open-Source Port Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+版权声明 / Copyright Disclaimer
+================================================================================
+本项目仅包含自主编写的 Nintendo 3DS 开源重制引擎源代码与正版游戏资源本地转换工具，
+不包含《VA-11 Hall-A: Cyberpunk Bartender Action》的任何原版图像、音乐、音效、
+剧本、字体或安装包（CIA）文件。
+
+《VA-11 Hall-A》及其所有美术、音频、角色与剧本版权均归 Sukeban Games 及
+Ysbryd Games 所有。使用者必须通过 Steam / GOG / itch.io 等官方渠道购买正版游戏，
+并使用本转换工具将自己合法拥有的本地游戏文件转换为 Nintendo 3DS 格式仅供个人游玩。

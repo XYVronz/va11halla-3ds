@@ -1,0 +1,344 @@
+#include "audio_player.hpp"
+
+#include <3ds.h>
+#include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <unordered_map>
+
+#ifdef ENABLE_OGG_AUDIO
+#include <tremor/ivorbisfile.h>
+#endif
+
+namespace vh {
+
+#ifdef ENABLE_OGG_AUDIO
+struct CachedSfx {
+    int16_t* pcm = nullptr;
+    size_t nsamples = 0;
+    int channels = 1;
+    int rate = 44100;
+};
+
+struct AudioPlayer::Impl {
+    static constexpr int BUF_SAMPLES = 4096;
+    static constexpr int MAX_CACHED_SFX = 18;
+    static constexpr int SFX_CH_START = 1;
+    static constexpr int SFX_CH_COUNT = 3; // NDSP Channel 1, 2, 3
+
+    OggVorbis_File vf{};
+    bool vf_open = false;
+    ndspWaveBuf bgmWaveBuf[2]{};
+    int16_t* bgmPcmBuf[2] = {nullptr, nullptr};
+    int bgmChannels = 2;
+    int bgmRate = 44100;
+
+    ndspWaveBuf sfxWaveBuf[SFX_CH_COUNT]{};
+    int nextSfxCh = 0;
+    std::unordered_map<std::string, CachedSfx> sfxCache;
+
+    void fillBgmBuffer(int idx) {
+        if (!vf_open) return;
+        int16_t* dst = bgmPcmBuf[idx];
+        int bytesNeeded = BUF_SAMPLES * bgmChannels * sizeof(int16_t);
+        int filled = 0;
+        int bitstream = 0;
+        while (filled < bytesNeeded) {
+            long ret = ov_read(&vf, reinterpret_cast<char*>(dst) + filled, bytesNeeded - filled, &bitstream);
+            if (ret == 0) {
+                ov_pcm_seek(&vf, 0);
+            } else if (ret < 0) {
+                break;
+            } else {
+                filled += static_cast<int>(ret);
+            }
+        }
+        bgmWaveBuf[idx].nsamples = filled / (bgmChannels * sizeof(int16_t));
+        DSP_FlushDataCache(dst, filled);
+        ndspChnWaveBufAdd(0, &bgmWaveBuf[idx]);
+    }
+
+    void clearSfxCache() {
+        for (int c = 0; c < SFX_CH_COUNT; ++c) {
+            ndspChnWaveBufClear(SFX_CH_START + c);
+        }
+        for (auto& kv : sfxCache) {
+            if (kv.second.pcm) linearFree(kv.second.pcm);
+        }
+        sfxCache.clear();
+    }
+
+    const CachedSfx* loadOrGetSfx(const std::string& baseDir, const std::string& name) {
+        auto it = sfxCache.find(name);
+        if (it != sfxCache.end()) {
+            return it->second.pcm ? &it->second : nullptr;
+        }
+        if (sfxCache.size() >= MAX_CACHED_SFX) {
+            clearSfxCache();
+        }
+
+        std::string path = baseDir + "/sfx/" + name + ".ogg";
+        FILE* f = std::fopen(path.c_str(), "rb");
+        if (!f) {
+            sfxCache[name] = CachedSfx{};
+            return nullptr;
+        }
+
+        OggVorbis_File svf{};
+        if (ov_open(f, &svf, nullptr, 0) < 0) {
+            std::fclose(f);
+            sfxCache[name] = CachedSfx{};
+            return nullptr;
+        }
+
+        vorbis_info* vi = ov_info(&svf, -1);
+        int ch = vi ? vi->channels : 1;
+        int rate = vi ? static_cast<int>(vi->rate) : 44100;
+        ogg_int64_t totalSamples = ov_pcm_total(&svf, -1);
+        // 限制单条音效上限 2.5 秒防止异常大文件占内存
+        if (totalSamples <= 0 || totalSamples > rate * 3) {
+            totalSamples = rate * 2;
+        }
+
+        size_t totalBytes = static_cast<size_t>(totalSamples) * ch * sizeof(int16_t);
+        int16_t* buf = static_cast<int16_t*>(linearAlloc(totalBytes));
+        if (!buf) {
+            ov_clear(&svf);
+            return nullptr;
+        }
+
+        size_t pos = 0;
+        int bs = 0;
+        while (pos < totalBytes) {
+            long r = ov_read(&svf, reinterpret_cast<char*>(buf) + pos,
+                             static_cast<int>(totalBytes - pos), &bs);
+            if (r <= 0) break;
+            pos += static_cast<size_t>(r);
+        }
+        ov_clear(&svf);
+
+        DSP_FlushDataCache(buf, pos);
+        CachedSfx item{};
+        item.pcm = buf;
+        item.nsamples = pos / (ch * sizeof(int16_t));
+        item.channels = ch;
+        item.rate = rate;
+        sfxCache[name] = item;
+        return &sfxCache[name];
+    }
+};
+#endif
+
+AudioPlayer::~AudioPlayer() {
+    shutdown();
+}
+
+void AudioPlayer::loadPlaylist() {
+    m_playlist.clear();
+    std::ifstream ifs(m_baseDir + "/bgm/playlist.txt");
+    std::string line;
+    while (std::getline(ifs, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        size_t sep = line.find('|');
+        if (sep != std::string::npos) {
+            m_playlist.push_back({ line.substr(0, sep), line.substr(sep + 1) });
+        }
+    }
+    if (m_playlist.empty()) {
+        m_playlist.push_back({ "every_day_is_night", "Every Day is Night" });
+        m_playlist.push_back({ "welcome_to_valhalla", "Welcome to VA-11 HALL-A" });
+        m_playlist.push_back({ "commencing_simulation", "Commencing Simulation" });
+    }
+}
+
+bool AudioPlayer::init(const std::string& baseDir) {
+    m_baseDir = baseDir;
+    loadPlaylist();
+
+#ifdef ENABLE_OGG_AUDIO
+    if (R_FAILED(ndspInit())) {
+        m_initialized = false;
+        return false;
+    }
+    ndspSetOutputMode(NDSP_OUTPUT_STEREO);
+    m_impl = new Impl();
+    size_t bufBytes = Impl::BUF_SAMPLES * 2 * sizeof(int16_t);
+    for (int i = 0; i < 2; ++i) {
+        m_impl->bgmPcmBuf[i] = static_cast<int16_t*>(linearAlloc(bufBytes));
+        std::memset(&m_impl->bgmWaveBuf[i], 0, sizeof(ndspWaveBuf));
+        m_impl->bgmWaveBuf[i].data_vaddr = m_impl->bgmPcmBuf[i];
+        m_impl->bgmWaveBuf[i].status = NDSP_WBUF_FREE;
+    }
+    m_initialized = true;
+    return true;
+#else
+    m_initialized = false;
+    return false;
+#endif
+}
+
+void AudioPlayer::shutdown() {
+#ifdef ENABLE_OGG_AUDIO
+    stopBgm();
+    if (m_impl) {
+        m_impl->clearSfxCache();
+        for (int i = 0; i < 2; ++i) {
+            if (m_impl->bgmPcmBuf[i]) linearFree(m_impl->bgmPcmBuf[i]);
+        }
+        delete m_impl;
+        m_impl = nullptr;
+    }
+    if (m_initialized) {
+        ndspExit();
+        m_initialized = false;
+    }
+#endif
+}
+
+void AudioPlayer::playBgm(const std::string& trackName) {
+    for (size_t i = 0; i < m_playlist.size(); ++i) {
+        if (m_playlist[i].file == trackName) {
+            playTrackIndex(static_cast<int>(i));
+            return;
+        }
+    }
+    // 歌单未命中也尝试直接播放同名文件
+    m_currentTrackTitle = trackName;
+#ifdef ENABLE_OGG_AUDIO
+    if (!m_initialized || !m_impl) return;
+    stopBgm();
+    std::string path = m_baseDir + "/bgm/" + trackName + ".ogg";
+    FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return;
+    if (ov_open(f, &m_impl->vf, nullptr, 0) < 0) {
+        std::fclose(f);
+        return;
+    }
+    vorbis_info* vi = ov_info(&m_impl->vf, -1);
+    m_impl->bgmChannels = vi ? vi->channels : 2;
+    m_impl->bgmRate = vi ? static_cast<int>(vi->rate) : 44100;
+    m_impl->vf_open = true;
+    m_paused = false;
+
+    ndspChnReset(0);
+    ndspChnSetInterp(0, NDSP_INTERP_LINEAR);
+    ndspChnSetRate(0, static_cast<float>(m_impl->bgmRate));
+    ndspChnSetFormat(0, m_impl->bgmChannels == 1 ? NDSP_FORMAT_MONO_PCM16 : NDSP_FORMAT_STEREO_PCM16);
+    float mix[12] = {0};
+    mix[0] = 0.68f;
+    mix[1] = 0.68f;
+    ndspChnSetMix(0, mix);
+
+    m_impl->fillBgmBuffer(0);
+    m_impl->fillBgmBuffer(1);
+#endif
+}
+
+void AudioPlayer::playTrackIndex(int index) {
+    if (m_playlist.empty()) return;
+    int n = static_cast<int>(m_playlist.size());
+    index = ((index % n) + n) % n;
+    m_currentTrackIdx = index;
+    m_currentTrackTitle = m_playlist[index].title;
+
+#ifdef ENABLE_OGG_AUDIO
+    if (!m_initialized || !m_impl) return;
+    stopBgm();
+    std::string path = m_baseDir + "/bgm/" + m_playlist[index].file + ".ogg";
+    FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return;
+    if (ov_open(f, &m_impl->vf, nullptr, 0) < 0) {
+        std::fclose(f);
+        return;
+    }
+    vorbis_info* vi = ov_info(&m_impl->vf, -1);
+    m_impl->bgmChannels = vi ? vi->channels : 2;
+    m_impl->bgmRate = vi ? static_cast<int>(vi->rate) : 44100;
+    m_impl->vf_open = true;
+    m_paused = false;
+
+    ndspChnReset(0);
+    ndspChnSetInterp(0, NDSP_INTERP_LINEAR);
+    ndspChnSetRate(0, static_cast<float>(m_impl->bgmRate));
+    ndspChnSetFormat(0, m_impl->bgmChannels == 1 ? NDSP_FORMAT_MONO_PCM16 : NDSP_FORMAT_STEREO_PCM16);
+    float mix[12] = {0};
+    mix[0] = 0.68f;
+    mix[1] = 0.68f;
+    ndspChnSetMix(0, mix);
+
+    m_impl->fillBgmBuffer(0);
+    m_impl->fillBgmBuffer(1);
+#endif
+}
+
+void AudioPlayer::nextTrack() {
+    playTrackIndex(m_currentTrackIdx + 1);
+}
+
+void AudioPlayer::prevTrack() {
+    playTrackIndex(m_currentTrackIdx - 1);
+}
+
+void AudioPlayer::togglePause() {
+#ifdef ENABLE_OGG_AUDIO
+    if (!m_initialized) return;
+    m_paused = !m_paused;
+    ndspChnSetPaused(0, m_paused);
+#endif
+}
+
+void AudioPlayer::stopBgm() {
+#ifdef ENABLE_OGG_AUDIO
+    if (!m_initialized || !m_impl) return;
+    ndspChnWaveBufClear(0);
+    if (m_impl->vf_open) {
+        ov_clear(&m_impl->vf);
+        m_impl->vf_open = false;
+    }
+#endif
+}
+
+void AudioPlayer::playSfx(const std::string& sfxName) {
+#ifdef ENABLE_OGG_AUDIO
+    if (!m_initialized || !m_impl || !m_sfxEnabled) return;
+    const CachedSfx* sfx = m_impl->loadOrGetSfx(m_baseDir, sfxName);
+    if (!sfx || !sfx->pcm || sfx->nsamples == 0) return;
+
+    int slot = m_impl->nextSfxCh;
+    m_impl->nextSfxCh = (m_impl->nextSfxCh + 1) % Impl::SFX_CH_COUNT;
+    int ch = Impl::SFX_CH_START + slot;
+
+    ndspChnWaveBufClear(ch);
+    ndspChnReset(ch);
+    ndspChnSetInterp(ch, NDSP_INTERP_LINEAR);
+    ndspChnSetRate(ch, static_cast<float>(sfx->rate));
+    ndspChnSetFormat(ch, sfx->channels == 1 ? NDSP_FORMAT_MONO_PCM16 : NDSP_FORMAT_STEREO_PCM16);
+
+    float mix[12] = {0};
+    mix[0] = 0.85f;
+    mix[1] = 0.85f;
+    ndspChnSetMix(ch, mix);
+
+    ndspWaveBuf& wb = m_impl->sfxWaveBuf[slot];
+    std::memset(&wb, 0, sizeof(ndspWaveBuf));
+    wb.data_vaddr = sfx->pcm;
+    wb.nsamples = static_cast<u32>(sfx->nsamples);
+    wb.looping = false;
+    ndspChnWaveBufAdd(ch, &wb);
+#else
+    (void)sfxName;
+#endif
+}
+
+void AudioPlayer::update() {
+#ifdef ENABLE_OGG_AUDIO
+    if (!m_initialized || !m_impl || !m_impl->vf_open || m_paused) return;
+    for (int i = 0; i < 2; ++i) {
+        if (m_impl->bgmWaveBuf[i].status == NDSP_WBUF_DONE) {
+            m_impl->fillBgmBuffer(i);
+        }
+    }
+#endif
+}
+
+} // namespace vh

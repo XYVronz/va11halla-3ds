@@ -1,0 +1,49 @@
+# ======================================================
+# 严禁提交任何《VA-11 Hall-A》原版版权素材或生成产物！
+# ======================================================
+
+# 提取与打包生成的游戏资源目录
+assets_out/
+sd_card_ready/
+output/
+release_out/
+prebuilt/
+build/
+dist/
+
+# 所有编译产物与安装包（严禁上传 CIA）
+*.cia
+*.3dsx
+*.elf
+*.smdh
+*.map
+*.d
+*.o
+
+# 所有原版提取资源（纹理 / 字库 / 音频 / Banner）
+*.vtex
+*.vfont
+*.ogg
+*.wav
+*.bnr
+*.icn
+*.flow
+data.win
+
+# 动态生成的 CIA 图标与临时 RSF（仅保留 meta/va11halla.rsf 模板）
+meta/icon.png
+meta/banner.png
+meta/banner_audio.wav
+meta/va11halla_allinone.rsf
+
+# 第三方 CIA 打包二进制（转换器首次运行会自动下载）
+tools/cia_tools/
+
+# Python 缓存与 IDE
+__pycache__/
+*.pyc
+*.pyo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
