@@ -4,6 +4,12 @@
 
 > **测试状态说明**：本项目目前处于早期测试阶段（Beta），已完成核心流程与素材管线移植，但**全 19 天主线及全部支线结局尚未完成完整通关测试**，游玩过程中仍可能遇到立绘错位、脚本跳转或界面细节问题，欢迎提交 Issue 反馈。
 
+## 运行截图
+
+| 3DS LL 实机运行 | Azahar 模拟器双屏画面 |
+| :---: | :---: |
+| <img src="docs/screenshots/3ds_ll_photo.jpg" width="360" alt="3DS LL 实机运行画面" /> | <img src="docs/screenshots/azahar_dual_screen.jpg" width="460" alt="Azahar 模拟器双屏画面" /> |
+
 ## 版权说明
 
 本仓库仅包含自研 3DS C++ 引擎源码与本地资源转换脚本，不包含任何《VA-11 Hall-A》原版图像、音频、剧本或 CIA 文件。原版游戏版权归 Sukeban Games 与 Ysbryd Games 所有。

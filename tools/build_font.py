@@ -101,11 +101,8 @@ def build_vfont(
     if rows * cell_size > atlas_h:
         raise ValueError(f"字库字符过多 ({len(codepoints)})，超过 1024x1024 纹理上限")
 
-    # 使用灰度图关闭抗锯齿以获得 240p 锐利点阵
+    # 逐字在独立小画布绘制并严格裁切，彻底杜绝 SimSun 1-bit 模式下 m/M/r 左溢出 1px 污染相邻字符 (如 'l' 串入 'm' 竖线)！
     atlas_l = Image.new("L", (atlas_w, atlas_h), 0)
-    draw = ImageDraw.Draw(atlas_l)
-    # 关键：SimSun 在 12px 下使用 1-bit 模式 ("1") 会自动触发内置高质量手调点阵字模！
-    draw.fontmode = "1"
 
     glyph_records = []
     for idx, cp in enumerate(codepoints):
@@ -122,16 +119,31 @@ def build_vfont(
         else:
             adv = font_size
 
-        # 统一固定基线绘制（14x14 格内预留 2px 下沉空间，彻底修复 g/y/p/q 上漂与笔画裁切！）
-        bbox = font.getbbox(ch)
-        if bbox:
-            ox = gx - bbox[0] if bbox[0] < 0 else gx
-            oy = gy
-            if oy + bbox[3] > gy + cell_size:
-                oy -= (oy + bbox[3]) - (gy + cell_size)
-            if oy + bbox[1] < gy:
-                oy = gy - bbox[1]
-            draw.text((ox, oy), ch, fill=255, font=font)
+        # 在独立临时画布绘制（左边留 2px 缓冲专门吸收负左支距，保证永不越界！）
+        pad = 2
+        tmp = Image.new("L", (cell_size + pad * 2, cell_size + pad * 2), 0)
+        tdraw = ImageDraw.Draw(tmp)
+        tdraw.fontmode = "1"
+        tdraw.text((pad, pad), ch, fill=255, font=font)
+
+        tb = tmp.getbbox()
+        if tb:
+            # 默认保持 pad 对齐（统一基线），仅当实际像素越出 [pad, pad + cell_size) 时才最小限度拉回格内
+            shift_x = 0
+            if tb[0] < pad:
+                shift_x = pad - tb[0]
+            elif tb[2] > pad + cell_size:
+                shift_x = (pad + cell_size) - tb[2]
+
+            shift_y = 0
+            if tb[1] < pad:
+                shift_y = pad - tb[1]
+            elif tb[3] > pad + cell_size:
+                shift_y = (pad + cell_size) - tb[3]
+
+            cell_img = Image.new("L", (cell_size, cell_size), 0)
+            cell_img.paste(tmp, (-pad + shift_x, -pad + shift_y))
+            atlas_l.paste(cell_img, (gx, gy))
 
         glyph_records.append((cp, gx, gy, adv))
 

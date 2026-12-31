@@ -247,19 +247,42 @@ void BitmapFont::drawRichWrapped(
 }
 
 uint32_t BitmapFont::resolveColorCode(const std::string& code) {
-    // 对应 VA-11 Hall-A 原版角色对话框色板
+    // 对应 VA-11 Hall-A 原版全角色对话框姓名色板 (C:12..C:59)
+    if (code == "C" || code == "c") return C2D_Color32(0xF4, 0xF6, 0xFA, 0xFF); // 正文纯白
+    if (code == "12" || code == "18") return C2D_Color32(0xFF, 0x8E, 0xC8, 0xFF); // Dorothy 粉红
     if (code == "13") return C2D_Color32(0xE8, 0x6F, 0xC8, 0xFF); // Jill 霓虹粉紫
-    if (code == "19") return C2D_Color32(0x6C, 0xE5, 0xB1, 0xFF); // Gillian 薄荷青
+    if (code == "14") return C2D_Color32(0x66, 0xCC, 0xFF, 0xFF); // Alma 天蓝
     if (code == "15") return C2D_Color32(0xFF, 0x4E, 0x6A, 0xFF); // Dana 绯红
+    if (code == "16") return C2D_Color32(0xFF, 0xE2, 0x66, 0xFF); // Stella 金黄
+    if (code == "17") return C2D_Color32(0xA6, 0xE3, 0xFF, 0xFF); // Sei 冰蓝
+    if (code == "19") return C2D_Color32(0x6C, 0xE5, 0xB1, 0xFF); // Gillian 薄荷青
     if (code == "20") return C2D_Color32(0xFF, 0xA8, 0x4C, 0xFF); // Donovan 琥珀橙
-    if (code == "14") return C2D_Color32(0x66, 0xCC, 0xFF, 0xFF); // Alma / 浅蓝
-    if (code == "16") return C2D_Color32(0xFF, 0xE2, 0x66, 0xFF); // 亮黄
-    if (code == "17") return C2D_Color32(0xC0, 0x90, 0xFF, 0xFF); // 淡紫
-    if (code == "18") return C2D_Color32(0x98, 0xFB, 0x98, 0xFF); // 浅绿
-    if (code == "21") return C2D_Color32(0xFF, 0x99, 0xCC, 0xFF); // Dorothy 粉
-    if (code == "22") return C2D_Color32(0xA6, 0xE3, 0xFF, 0xFF); // Sei 冰蓝
-    if (code == "C" || code == "c") return C2D_Color32(0xF2, 0xF4, 0xFA, 0xFF); // 正文纯白
-    return C2D_Color32(0xF2, 0xF4, 0xFA, 0xFF);
+    if (code == "21") return C2D_Color32(0xE0, 0x68, 0x88, 0xFF); // Ingram 暗红
+    if (code == "22") return C2D_Color32(0x64, 0xE4, 0xDC, 0xFF); // Kim 浅青
+    if (code == "23") return C2D_Color32(0xB8, 0xD8, 0x70, 0xFF); // Jamie 浅绿
+    if (code == "24") return C2D_Color32(0xFF, 0x7E, 0x7E, 0xFF); // Betty 珊瑚红
+    if (code == "25") return C2D_Color32(0xD4, 0xC4, 0x90, 0xFF); // Deal 淡金
+    if (code == "26") return C2D_Color32(0x98, 0xB4, 0xF0, 0xFF); // Art 蓝灰
+    if (code == "27") return C2D_Color32(0xFF, 0x74, 0xD4, 0xFF); // Streaming-chan 亮粉
+    if (code == "28") return C2D_Color32(0x8E, 0xDC, 0xFF, 0xFF); // Taylor 浅蓝
+    if (code == "29") return C2D_Color32(0xC8, 0x98, 0xFF, 0xFF); // Virgilio / Cass 淡紫
+    if (code == "30") return C2D_Color32(0xA4, 0xB8, 0xCC, 0xFF); // Brian 银蓝
+    if (code == "32") return C2D_Color32(0xFF, 0xC8, 0x64, 0xFF); // Rad Shiba 柴犬金
+    if (code == "33") return C2D_Color32(0xD8, 0x80, 0xB0, 0xFF); // Norma 梅红
+    if (code == "34") return C2D_Color32(0xFF, 0x98, 0x58, 0xFF); // Mario 橙
+    if (code == "35") return C2D_Color32(0xF0, 0xB4, 0x50, 0xFF); // Nacho 金橙
+    if (code == "36") return C2D_Color32(0x6E, 0xD8, 0x98, 0xFF); // Lexi 翠绿
+    if (code == "37") return C2D_Color32(0xC4, 0xA4, 0xF8, 0xFF); // Jess 浅紫
+    if (code == "38") return C2D_Color32(0x68, 0xF0, 0xE8, 0xFF); // TOMCAT 赛博青
+    if (code == "39") return C2D_Color32(0xE8, 0xA8, 0xE8, 0xFF); // Vella 粉紫
+    if (code == "40") return C2D_Color32(0xFF, 0xD4, 0x80, 0xFF); // Essentia 浅金
+    if (code == "41") return C2D_Color32(0xC8, 0x82, 0xFF, 0xFF); // Anna 薰衣草紫
+    if (code == "42") return C2D_Color32(0xFF, 0x70, 0xB8, 0xFF); // *Kira* Miki 偶像粉
+    if (code == "43") return C2D_Color32(0x90, 0xF0, 0x98, 0xFF); // Gaby 浅绿
+    if (code.size() == 2 && code[0] >= '4' && code[0] <= '5') {
+        return C2D_Color32(0xFF, 0xD2, 0x78, 0xFF); // 序章柯基犬群
+    }
+    return C2D_Color32(0xF4, 0xF6, 0xFA, 0xFF);
 }
 
 } // namespace vh
