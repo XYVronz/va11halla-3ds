@@ -122,7 +122,8 @@ def ensure_cia_tools(log_fn) -> tuple[str, str]:
 
     if not makerom:
         log_fn("[工具] 正在下载开源打包工具 makerom v0.19.0 ...")
-        raw = urllib.request.urlopen(MAKEROM_URL, timeout=60).read()
+        req = urllib.request.Request(MAKEROM_URL, headers={"User-Agent": "VA11HallA-3DS-Converter/1.0"})
+        raw = urllib.request.urlopen(req, timeout=60).read()
         with zipfile.ZipFile(io.BytesIO(raw)) as zf:
             for member in zf.namelist():
                 if member.lower().endswith("makerom.exe"):
@@ -133,7 +134,8 @@ def ensure_cia_tools(log_fn) -> tuple[str, str]:
 
     if not bannertool:
         log_fn("[工具] 正在下载开源打包工具 bannertool v1.2.2 ...")
-        raw = urllib.request.urlopen(BANNERTOOL_URL, timeout=60).read()
+        req = urllib.request.Request(BANNERTOOL_URL, headers={"User-Agent": "VA11HallA-3DS-Converter/1.0"})
+        raw = urllib.request.urlopen(req, timeout=60).read()
         with zipfile.ZipFile(io.BytesIO(raw)) as zf:
             zf.extractall(CIA_TOOLS_DIR)
         bannertool = find_cia_tool("bannertool.exe")
