@@ -1,4 +1,4 @@
-name: Build Clean-Room 3DS Engine & Converter Release
+name: Build 3DS Engine & Converter Release
 
 on:
   push:
@@ -17,16 +17,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install 3DS OGG/Tremor libraries
-        run: |
-          dkp-pacman -Sy --noconfirm 3ds-libogg 3ds-libvorbisidec
-
-      - name: Build clean-room va11halla-3ds.elf and .3dsx
+      - name: Build va11halla-3ds.elf and .3dsx
         run: |
           make ENABLE_OGG=1 -j$(nproc)
 
       - name: Package copyright-free Converter Release ZIP
         run: |
+          if ! command -v zip >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1; then
+            apt-get update && apt-get install -y --no-install-recommends zip unzip curl ca-certificates
+          fi
           mkdir -p release_stage/prebuilt release_stage/tools/cia_tools release_stage/meta
           cp va11halla-3ds.elf release_stage/prebuilt/
           cp va11halla-3ds.3dsx release_stage/prebuilt/
