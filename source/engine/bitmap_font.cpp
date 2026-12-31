@@ -1,6 +1,7 @@
 #include "bitmap_font.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <3ds.h>
@@ -148,8 +149,10 @@ void BitmapFont::drawText(float x, float y, float z, uint32_t color, const std::
     C2D_ImageTint tint{};
     C2D_PlainImageTint(&tint, color, 1.0f);
 
-    float cx = x;
-    float cy = y;
+    // 强制对齐整数 LCD 物理像素，彻底消除 3DS LL 下屏亚像素 .5f 导致的点阵发糊与笔画丢线！
+    float baseX = std::floor(x + 0.5f);
+    float cx = baseX;
+    float cy = std::floor(y + 0.5f);
     const float invW = 1.0f / static_cast<float>(m_texW);
     const float invH = 1.0f / static_cast<float>(m_texH);
 
@@ -157,13 +160,13 @@ void BitmapFont::drawText(float x, float y, float z, uint32_t color, const std::
     while (i < utf8.size()) {
         uint32_t cp = nextUtf8(utf8, i);
         if (cp == '\n') {
-            cx = x;
-            cy += m_lineHeight * scale;
+            cx = baseX;
+            cy = std::floor(cy + m_lineHeight * scale + 0.5f);
             continue;
         }
         const VFontGlyph* g = findGlyph(cp);
         if (!g) {
-            cx += (m_cellSize / 2) * scale;
+            cx += std::floor((m_cellSize / 2) * scale + 0.5f);
             continue;
         }
         if (cp != ' ') {
@@ -176,7 +179,7 @@ void BitmapFont::drawText(float x, float y, float z, uint32_t color, const std::
             sub.bottom = 1.0f - static_cast<float>(g->y + m_cellSize) * invH;
 
             C2D_Image img{const_cast<C3D_Tex*>(&m_tex), &sub};
-            C2D_DrawImageAt(img, cx, cy, z, &tint, scale, scale);
+            C2D_DrawImageAt(img, std::floor(cx + 0.5f), std::floor(cy + 0.5f), z, &tint, scale, scale);
         }
         cx += static_cast<float>(g->advance) * scale;
     }
@@ -190,8 +193,9 @@ void BitmapFont::drawRichWrapped(
 ) const {
     if (!m_loaded) return;
 
-    float cx = x;
-    float cy = y;
+    float baseX = std::floor(x + 0.5f);
+    float cx = baseX;
+    float cy = std::floor(y + 0.5f);
     int line = 0;
     int drawn = 0;
 
@@ -210,7 +214,7 @@ void BitmapFont::drawRichWrapped(
             ++drawn;
 
             if (cp == '\n') {
-                cx = x;
+                cx = baseX;
                 cy += m_lineHeight;
                 if (++line >= maxLines) return;
                 continue;
@@ -219,8 +223,8 @@ void BitmapFont::drawRichWrapped(
             const VFontGlyph* g = findGlyph(cp);
             float adv = g ? static_cast<float>(g->advance) : static_cast<float>(m_cellSize / 2);
 
-            if (cx + adv > x + maxWidth && cx > x) {
-                cx = x;
+            if (cx + adv > baseX + maxWidth && cx > baseX) {
+                cx = baseX;
                 cy += m_lineHeight;
                 if (++line >= maxLines) return;
             }
@@ -235,7 +239,7 @@ void BitmapFont::drawRichWrapped(
                 sub.bottom = 1.0f - static_cast<float>(g->y + m_cellSize) * invH;
 
                 C2D_Image img{const_cast<C3D_Tex*>(&m_tex), &sub};
-                C2D_DrawImageAt(img, cx, cy, z, &tint, 1.0f, 1.0f);
+                C2D_DrawImageAt(img, std::floor(cx + 0.5f), std::floor(cy + 0.5f), z, &tint, 1.0f, 1.0f);
             }
             cx += adv;
         }

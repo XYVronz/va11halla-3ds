@@ -22,11 +22,11 @@ const uint32_t COL_GOLD    = C2D_Color32(0xFF, 0xD8, 0x5A, 0xFF);
 const uint32_t COL_WHITE   = C2D_Color32(0xF5, 0xF5, 0xFA, 0xFF);
 const uint32_t COL_DIM     = C2D_Color32(0x98, 0x8E, 0xB0, 0xFF);
 
-// 下屏居中平板电脑精确坐标 (内屏 199x204 与原版完全等宽 1:1!)
+// 下屏居中平板电脑精确坐标 (内屏 199x209，让 4 行 51px 原版磁贴 1:1 零缩放渲染，彻底杜绝发糊！)
 constexpr int TAB_X = 60;
-constexpr int TAB_Y = 4;
+constexpr int TAB_Y = 2;
 constexpr int TAB_W = 199;
-constexpr int TAB_H = 204;
+constexpr int TAB_H = 209;
 
 const char* englishWeekdayShort(int day) {
     static const char* kEn[7] = { "TUE", "WED", "THU", "FRI", "SAT", "SUN", "MON" };
@@ -266,8 +266,8 @@ RoomAction RoomScene::update(
         return act;
     }
 
-    // 平板底部原版导航栏：↩ 返回 (x: 68..148, y: 209..236) 与 ⌂ 主页 (x: 168..248, y: 209..236)
-    if (ty >= 209 && tx >= TAB_X && tx < TAB_X + TAB_W) {
+    // 平板底部原版导航栏：↩ 返回 与 ⌂ 主页 (y: 212..238)
+    if (ty >= 212 && tx >= TAB_X && tx < TAB_X + TAB_W) {
         if (tx < TAB_X + TAB_W / 2) {
             // 返回键
             if (m_page == TabletPage::APP_READER) {
@@ -308,9 +308,9 @@ RoomAction RoomScene::update(
     }
 
     if (m_page == TabletPage::HOME) {
-        // 严格 1:1 匹配原版 PC 平板主屏 4 行磁贴与剧情天数解锁顺序！
-        // Row 1 (ly: 4..52): 左 47px (Day1: ADD APP, Day2+: Danger/u/) | 右 141px (蓝底 TUE 13/12 欢迎Jill -> 心愿与账单)
-        if (ly >= 4 && ly < 53) {
+        // 严格 1:1 匹配原版 PC 平板主屏 4 行 51px 无缩放磁贴与剧情天数解锁顺序！
+        // Row 1 (ly: 1..52): 左 47px (Day1: ADD APP, Day2+: Danger/u/) | 右 141px (蓝底 TUE 13/12 欢迎Jill)
+        if (ly >= 1 && ly < 53) {
             if (lx < 53) {
                 if (m_currentDay >= 2) {
                     m_phoneCh = PhoneChannel::DANGE;
@@ -326,8 +326,8 @@ RoomAction RoomScene::update(
                 audio.playSfx("buttonclick");
             }
         }
-        // Row 2 (ly: 54..102): 左 94px (AE 新闻) | 右 94px (青底音乐 ♪ 切歌)
-        else if (ly >= 54 && ly < 103) {
+        // Row 2 (ly: 53..104): 左 94px (AE 新闻) | 右 94px (青底音乐 ♪ 切歌)
+        else if (ly >= 53 && ly < 105) {
             if (lx < 100) {
                 m_phoneCh = PhoneChannel::EYE;
                 m_listPage = 0;
@@ -339,13 +339,13 @@ RoomAction RoomScene::update(
                 showToast("曲目：" + audio.currentTrackTitle(), 1.6f);
             }
         }
-        // Row 3 (ly: 104..152): 全宽 Life Backup 1.1 (存档/读档)
-        else if (ly >= 104 && ly < 153) {
+        // Row 3 (ly: 105..156): 全宽 Life Backup 1.1 (存档/读档)
+        else if (ly >= 105 && ly < 157) {
             m_page = TabletPage::SAVE;
             audio.playSfx("buttonclick");
         }
-        // Row 4 (ly: 154..202): 左 (Day1-2: ADD APP, Day3+: Miki博客) | 右 (Day1-2: ADD APP, Day3+: NanoCamo/商店)
-        else if (ly >= 154 && ly < 203) {
+        // Row 4 (ly: 157..208): 左 (Day1-2: ADD APP, Day3+: Miki博客) | 右 (Day1: ADD APP, Day2+: NanoCamo/商店)
+        else if (ly >= 157 && ly < 209) {
             if (lx < 100) {
                 if (m_currentDay >= 3) {
                     m_phoneCh = PhoneChannel::MIKI;
@@ -547,61 +547,59 @@ void RoomScene::renderBottom(
         const char* tip = "点击屏幕解锁手机";
         font.drawText(TAB_X + (TAB_W - font.measureWidth(tip)) * 0.5f, TAB_Y + 174, 0.25f, COL_CYAN, tip);
     } else if (m_page == TabletPage::HOME) {
-        // 1:1 复刻原版 PC 平板主屏：品红条纹壁纸 + 4 行原版磁贴（严格按天数解锁，Day 1 无小游戏！）
+        // 1:1 复刻原版 PC 平板主屏：品红条纹壁纸 + 4 行 100% 原生 51px 无缩放磁贴（杜绝 3DS LL 缩字发糊！）
         C2D_DrawRectSolid(TAB_X, TAB_Y, 0.08f, TAB_W, TAB_H, C2D_Color32(0x8E, 0x14, 0x48, 0xFF));
         for (int y = TAB_Y; y < TAB_Y + TAB_H; y += 2) {
             C2D_DrawRectSolid(TAB_X, static_cast<float>(y), 0.09f, TAB_W, 1.0f, C2D_Color32(0x76, 0x0E, 0x3A, 0xFF));
         }
 
-        constexpr float sy = 48.0f / 51.0f; // 精确将 4x51px 放进 204px 内屏且保留 2px 间距
-
-        // Row 1 (y = TAB_Y + 4): 左 ADD APP / Danger/u/ (47x48) | 右 蓝底时钟欢迎磁贴 (141x48)
+        // Row 1 (y = TAB_Y + 1): 左 47x51 | 右 141x51 (完全 1:1 无缩放!)
         const char* r1Left = (day >= 2) ? "dangeruicon_spr" : "addappsmall_spr";
         if (const VTexSprite* sp = assets.getSprite(r1Left, true)) {
-            C2D_DrawImageAt(sp->image, TAB_X + 5.0f, TAB_Y + 4.0f, 0.20f, nullptr, 1.0f, sy);
+            C2D_DrawImageAt(sp->image, TAB_X + 5.0f, TAB_Y + 1.0f, 0.20f, nullptr, 1.0f, 1.0f);
         }
         if (day >= 2) {
             if (const VTexSprite* al = assets.getSprite("dange_alert_spr", true)) {
-                C2D_DrawImageAt(al->image, TAB_X + 5.0f, TAB_Y + 4.0f, 0.22f, nullptr, 1.0f, sy);
+                C2D_DrawImageAt(al->image, TAB_X + 5.0f, TAB_Y + 1.0f, 0.22f, nullptr, 1.0f, 1.0f);
             }
         }
         if (const VTexSprite* clk = assets.getSprite("clockicon_spr", true)) {
-            C2D_DrawImageAt(clk->image, TAB_X + 54.0f, TAB_Y + 4.0f, 0.20f, nullptr, 1.0f, sy);
+            C2D_DrawImageAt(clk->image, TAB_X + 54.0f, TAB_Y + 1.0f, 0.20f, nullptr, 1.0f, 1.0f);
         }
         char dline[32];
         std::snprintf(dline, sizeof(dline), "%s %d/12", englishWeekdayShort(day), 12 + day);
-        font.drawText(TAB_X + 60.0f, TAB_Y + 12.0f, 0.25f, COL_WHITE, dline);
-        font.drawText(TAB_X + 60.0f, TAB_Y + 29.0f, 0.25f, COL_WHITE, "欢迎，Jill！");
+        font.drawText(TAB_X + 60.0f, TAB_Y + 10.0f, 0.25f, COL_WHITE, dline);
+        font.drawText(TAB_X + 60.0f, TAB_Y + 28.0f, 0.25f, COL_WHITE, "欢迎，Jill！");
 
-        // Row 2 (y = TAB_Y + 54): 左 AE 新闻 + 黄色感叹号 (94x48) | 右 青底音乐 ♪ (94x48)
+        // Row 2 (y = TAB_Y + 53): 左 AE 新闻 (94x51) | 右 青底音乐 ♪ (94x51)
         if (const VTexSprite* ae = assets.getSprite("augmentedeyeicon_spr", true)) {
-            C2D_DrawImageAt(ae->image, TAB_X + 5.0f, TAB_Y + 54.0f, 0.20f, nullptr, 1.0f, sy);
+            C2D_DrawImageAt(ae->image, TAB_X + 5.0f, TAB_Y + 53.0f, 0.20f, nullptr, 1.0f, 1.0f);
         }
         if (const VTexSprite* al = assets.getSprite("ae_alert_spr", true)) {
-            C2D_DrawImageAt(al->image, TAB_X + 5.0f, TAB_Y + 54.0f, 0.22f, nullptr, 1.0f, sy);
+            C2D_DrawImageAt(al->image, TAB_X + 5.0f, TAB_Y + 53.0f, 0.22f, nullptr, 1.0f, 1.0f);
         }
         if (const VTexSprite* ms = assets.getSprite("musicicon_spr", true)) {
-            C2D_DrawImageAt(ms->image, TAB_X + 101.0f, TAB_Y + 54.0f, 0.20f, nullptr, 1.0f, sy);
+            C2D_DrawImageAt(ms->image, TAB_X + 101.0f, TAB_Y + 53.0f, 0.20f, nullptr, 1.0f, 1.0f);
         }
 
-        // Row 3 (y = TAB_Y + 104): 全宽 Life Backup 1.1 save & load (189x48)
+        // Row 3 (y = TAB_Y + 105): 全宽 Life Backup 1.1 save & load (189x51)
         if (const VTexSprite* sv = assets.getSprite("save_icon", true)) {
-            C2D_DrawImageAt(sv->image, TAB_X + 5.0f, TAB_Y + 104.0f, 0.20f, nullptr, 1.0f, sy);
+            C2D_DrawImageAt(sv->image, TAB_X + 5.0f, TAB_Y + 105.0f, 0.20f, nullptr, 1.0f, 1.0f);
         }
 
-        // Row 4 (y = TAB_Y + 154): 左 ADD APP / Miki 博客 | 右 ADD APP / NanoCamo(商店)
+        // Row 4 (y = TAB_Y + 157): 左 ADD APP / Miki 博客 | 右 ADD APP / NanoCamo(商店)
         const char* r4Left = (day >= 3) ? "mikiicon_spr" : "addappicon_spr";
         if (const VTexSprite* sp = assets.getSprite(r4Left, true)) {
-            C2D_DrawImageAt(sp->image, TAB_X + 5.0f, TAB_Y + 154.0f, 0.20f, nullptr, 1.0f, sy);
+            C2D_DrawImageAt(sp->image, TAB_X + 5.0f, TAB_Y + 157.0f, 0.20f, nullptr, 1.0f, 1.0f);
         }
         if (day >= 3) {
             if (const VTexSprite* al = assets.getSprite("miki_alert_spr", true)) {
-                C2D_DrawImageAt(al->image, TAB_X + 5.0f, TAB_Y + 154.0f, 0.22f, nullptr, 1.0f, sy);
+                C2D_DrawImageAt(al->image, TAB_X + 5.0f, TAB_Y + 157.0f, 0.22f, nullptr, 1.0f, 1.0f);
             }
         }
         const char* r4Right = (day >= 2) ? "nanocamo_spr" : "addappicon_spr";
         if (const VTexSprite* sp = assets.getSprite(r4Right, true)) {
-            C2D_DrawImageAt(sp->image, TAB_X + 101.0f, TAB_Y + 154.0f, 0.20f, nullptr, 1.0f, sy);
+            C2D_DrawImageAt(sp->image, TAB_X + 101.0f, TAB_Y + 157.0f, 0.20f, nullptr, 1.0f, 1.0f);
         }
     } else if (m_page == TabletPage::APP_LIST) {
         const char* hdr = (m_phoneCh == PhoneChannel::EYE) ? "The Augmented Eye"
@@ -640,9 +638,9 @@ void RoomScene::renderBottom(
         C2D_DrawRectSolid(TAB_X + 125, TAB_Y + 178, 0.18f, 70, 22, COL_ACTIVE);
         font.drawText(TAB_X + 139, TAB_Y + 183, 0.25f, COL_WHITE, "下页 >");
     } else if (m_page == TabletPage::APP_READER) {
-        // 下屏 1:1 渲染原版 199x1000/800/575 高清中文长图，支持手指直接拖拽滑动！
+        // 下屏 1:1 整数像素渲染原版 199x1000/800/575 高清中文长图，滚动强制取整杜绝发糊！
         if (const VTexSprite* art = assets.getSprite(currentArticleSprite(), false)) {
-            C2D_DrawImageAt(art->image, TAB_X, TAB_Y - m_articleScroll, 0.15f, nullptr, 1.0f, 1.0f);
+            C2D_DrawImageAt(art->image, TAB_X, TAB_Y - std::floor(m_articleScroll + 0.5f), 0.15f, nullptr, 1.0f, 1.0f);
         }
         // 上下黑色裁切遮罩，保证长图绝不溢出手机屏幕外框！
         C2D_DrawRectSolid(0, 0, 0.50f, BOT_W, TAB_Y, COL_BLACK);
@@ -729,15 +727,15 @@ void RoomScene::renderBottom(
     // ---- 2. 原版平板纯白机身外框与底部 ↩ / ⌂ 导航栏 (z: 0.60..0.75，盖在长图裁切区之上！) ----
     C2D_DrawRectSolid(TAB_X - 2, TAB_Y - 2, 0.60f, TAB_W + 4, 2, COL_WHITE);
     C2D_DrawRectSolid(TAB_X - 2, TAB_Y + TAB_H, 0.60f, TAB_W + 4, 2, COL_WHITE);
-    C2D_DrawRectSolid(TAB_X - 2, 236, 0.60f, TAB_W + 4, 2, COL_WHITE);
-    C2D_DrawRectSolid(TAB_X - 2, TAB_Y - 2, 0.60f, 2, 238, COL_WHITE);
-    C2D_DrawRectSolid(TAB_X + TAB_W, TAB_Y - 2, 0.60f, 2, 238, COL_WHITE);
+    C2D_DrawRectSolid(TAB_X - 2, 238, 0.60f, TAB_W + 4, 2, COL_WHITE);
+    C2D_DrawRectSolid(TAB_X - 2, TAB_Y - 2, 0.60f, 2, 240, COL_WHITE);
+    C2D_DrawRectSolid(TAB_X + TAB_W, TAB_Y - 2, 0.60f, 2, 240, COL_WHITE);
 
     if (const VTexSprite* ret = assets.getSprite("return_spr", true)) {
-        C2D_DrawImageAt(ret->image, TAB_X + 20, 210, 0.70f, nullptr, 1.0f, 1.0f);
+        C2D_DrawImageAt(ret->image, TAB_X + 20, 213, 0.70f, nullptr, 1.0f, 1.0f);
     }
     if (const VTexSprite* hm = assets.getSprite("home_spr", true)) {
-        C2D_DrawImageAt(hm->image, TAB_X + 114, 210, 0.70f, nullptr, 1.0f, 1.0f);
+        C2D_DrawImageAt(hm->image, TAB_X + 114, 213, 0.70f, nullptr, 1.0f, 1.0f);
     }
 
     // ---- 3. 机身外侧极简纯黑文字区（与 PC 原版底部极简文字风完全一致，去掉自绘紫框！）----

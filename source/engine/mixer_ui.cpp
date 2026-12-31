@@ -13,9 +13,9 @@ namespace {
 const uint32_t COL_FRAME_BG    = C2D_Color32(0x16, 0x12, 0x22, 0xFF);
 const uint32_t COL_FRAME_LINE  = C2D_Color32(0x2A, 0x24, 0x3C, 0xFF);
 const uint32_t COL_BLACK       = C2D_Color32(0x00, 0x00, 0x00, 0xFF);
-const uint32_t COL_WHITE       = C2D_Color32(0xF4, 0xF6, 0xFA, 0xFF);
-const uint32_t COL_GREY        = C2D_Color32(0x98, 0x98, 0xA4, 0xFF);
-const uint32_t COL_DIM         = C2D_Color32(0x64, 0x64, 0x72, 0xFF);
+const uint32_t COL_WHITE       = C2D_Color32(0xFF, 0xFF, 0xFF, 0xFF);
+const uint32_t COL_GREY        = C2D_Color32(0xBC, 0xC0, 0xD0, 0xFF);
+const uint32_t COL_DIM         = C2D_Color32(0x78, 0x7A, 0x8C, 0xFF);
 const uint32_t COL_BLUE_WIN    = C2D_Color32(0x22, 0x52, 0xEE, 0xFF);
 const uint32_t COL_BLUE_STRIPE = C2D_Color32(0x1B, 0x44, 0xD4, 0xFF);
 const uint32_t COL_TAB_WHITE   = C2D_Color32(0xE8, 0xEC, 0xF6, 0xFF);
@@ -96,8 +96,8 @@ void drawHollowRect(float x, float y, float w, float h, float z, uint32_t col) {
 
 void drawCenteredText(const BitmapFont& font, float bx, float by, float bw, float bh, float z, uint32_t col, const std::string& text) {
     int tw = font.measureWidth(text);
-    float tx = bx + (bw - tw) * 0.5f;
-    float ty = by + (bh - font.lineHeight()) * 0.5f + 1.0f;
+    float tx = std::floor(bx + (bw - tw) * 0.5f);
+    float ty = std::floor(by + (bh - 12.0f) * 0.5f);
     font.drawText(tx, ty, z, col, text);
 }
 } // namespace
@@ -718,15 +718,16 @@ void MixerUI::renderMixerTab(AssetLoader& assets, const BitmapFont& font, bool c
         if (const VTexSprite* sp = assets.getSprite(rec.sprite_name, true)) {
             C2D_DrawImageAt(sp->image, 147.0f + (72.0f - sp->orig_w) * 0.5f, 144.0f, 0.25f, nullptr, 1.0f, 1.0f);
         }
-        // 下方白框状态槽 (149, 204, 68x15) 显示原版英文酒名（绝不汉化！）
+        // 下方白框状态槽 (149, 204, 68x15) 始终 1:1 无缩放显示原版英文酒名，彻底杜绝 3DS LL 下屏缩字发糊！
         C2D_DrawRectSolid(149, 204, 0.20f, 68, 15, COL_BLACK);
         drawHollowRect(149, 204, 68, 15, 0.28f, (cur.readyDrink.id == DRINK_GLITCH) ? COL_PINK : COL_CYAN);
         std::string lbl = (cur.readyDrink.is_big ? "Big " : "") + std::string(rec.name_en);
-        int rawW = font.measureWidth(lbl);
-        float sc = (rawW > 64) ? (64.0f / static_cast<float>(rawW)) : 1.0f;
-        float tx = 149.0f + (68.0f - rawW * sc) * 0.5f;
-        float ty = 204.0f + (15.0f - font.lineHeight() * sc) * 0.5f + 0.5f;
-        font.drawText(tx, ty, 0.30f, (cur.readyDrink.id == DRINK_GLITCH) ? COL_PINK : COL_WHITE, lbl, sc);
+        // 超出 10 个半角字符时安全截断为紧凑英文名（保持 1:1 绝对锐利，绝不做小数缩放！）
+        if (font.measureWidth(lbl) > 64 && lbl.size() > 10) {
+            lbl = lbl.substr(0, 10);
+        }
+        drawCenteredText(font, 149.0f, 204.0f, 68.0f, 15.0f, 0.30f,
+                         (cur.readyDrink.id == DRINK_GLITCH) ? COL_PINK : COL_WHITE, lbl);
     } else {
         float offX = 0.0f;
         float offY = 0.0f;

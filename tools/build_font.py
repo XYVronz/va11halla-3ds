@@ -87,7 +87,7 @@ def build_vfont(
     out_path: str,
     font_path: str | None = None,
     font_size: int = 12,
-    cell_size: int = 12,
+    cell_size: int = 14,
     preview_path: str | None = None,
     extra_text_files: list[str] | None = None,
 ) -> dict:
@@ -101,7 +101,7 @@ def build_vfont(
     if rows * cell_size > atlas_h:
         raise ValueError(f"字库字符过多 ({len(codepoints)})，超过 1024x1024 纹理上限")
 
-    # 使用灰度图关闭抗锯齿（或保留微弱灰度）以获得 240p 锐利点阵
+    # 使用灰度图关闭抗锯齿以获得 240p 锐利点阵
     atlas_l = Image.new("L", (atlas_w, atlas_h), 0)
     draw = ImageDraw.Draw(atlas_l)
     # 关键：SimSun 在 12px 下使用 1-bit 模式 ("1") 会自动触发内置高质量手调点阵字模！
@@ -115,19 +115,16 @@ def build_vfont(
         gx = col * cell_size
         gy = row * cell_size
 
-        # 计算字符前进宽度
+        # 计算字符前进宽度（保持 12px 汉字 / 6px 等宽英文步距，不破坏任何布局）
         adv = int(round(font.getlength(ch)))
         if cp < 0x80:
-            adv = max(4, min(cell_size, adv if adv > 0 else 6))
+            adv = max(4, min(font_size, adv if adv > 0 else 6))
         else:
-            adv = cell_size
+            adv = font_size
 
-        # 在格子里绘制字模（微调垂直偏移使中英文基线对齐）
+        # 统一固定基线绘制（14x14 格内预留 2px 下沉空间，彻底修复 g/y/p/q 上漂与笔画裁切！）
         bbox = font.getbbox(ch)
         if bbox:
-            bw = bbox[2] - bbox[0]
-            bh = bbox[3] - bbox[1]
-            # 防止超格裁切
             ox = gx - bbox[0] if bbox[0] < 0 else gx
             oy = gy
             if oy + bbox[3] > gy + cell_size:
@@ -143,7 +140,6 @@ def build_vfont(
     atlas_rgba.putalpha(atlas_l)
 
     if preview_path:
-        # 导出黑底白字预览图方便 PC 端检查清晰度
         prev = Image.new("RGB", (atlas_w, min(atlas_h, 256)), (16, 12, 24))
         prev.paste(atlas_rgba.crop((0, 0, atlas_w, min(atlas_h, 256))), (0, 0), atlas_l.crop((0, 0, atlas_w, min(atlas_h, 256))))
         prev.save(preview_path)
@@ -158,7 +154,7 @@ def build_vfont(
             VFNT_MAGIC,
             VFNT_VERSION,
             cell_size,
-            cell_size + 2,
+            14,
             tex_w,
             tex_h,
             len(glyph_records),
