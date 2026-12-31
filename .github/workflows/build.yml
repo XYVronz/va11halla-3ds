@@ -27,7 +27,7 @@ jobs:
 
       - name: Package copyright-free Converter Release ZIP
         run: |
-          mkdir -p release_stage/prebuilt release_stage/tools release_stage/meta
+          mkdir -p release_stage/prebuilt release_stage/tools/cia_tools release_stage/meta
           cp va11halla-3ds.elf release_stage/prebuilt/
           cp va11halla-3ds.3dsx release_stage/prebuilt/
           cp VA11HallA_3DS_Converter.py release_stage/
@@ -39,6 +39,10 @@ jobs:
              tools/extract_title_intro.py tools/extract_story_flow_assets.py \
              tools/extract_tablet_ui.py tools/extract_bar_ui.py \
              tools/make_cia_assets.py release_stage/tools/
+          curl -sSL -o /tmp/makerom.zip https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.19.0/makerom-v0.19.0-win_x86_64.zip
+          unzip -j /tmp/makerom.zip '*makerom.exe' -d release_stage/tools/cia_tools/
+          curl -sSL -o /tmp/bannertool.zip https://github.com/Steveice10/bannertool/releases/download/1.2.2/bannertool.zip
+          unzip -j /tmp/bannertool.zip 'windows-x86_64/bannertool.exe' -d release_stage/tools/cia_tools/
           cd release_stage && zip -r ../VA11HallA-3DS-Converter-Win64.zip .
 
       - name: Upload Build Artifact

@@ -23,7 +23,7 @@
 
 1. 安装 Python 3.10+（安装时勾选 `Add Python to PATH`），并确保本机已安装 PC 官方中文版《VA-11 Hall-A》。
 2. 前往右侧 **Releases** 下载 `VA11HallA-3DS-Converter-Win64.zip` 并解压。
-3. 双击运行 **`一键转换正版为CIA.bat`**（首次运行会自动安装 `Pillow` 依赖并下载 `makerom` / `bannertool`）。
+3. 双击运行 **`一键转换正版为CIA.bat`**（Release 压缩包已内置开源工具 `makerom` 与 `bannertool`，转换全程离线进行，无需联网下载）。
 4. 确认自动识别出的正版目录（或手动浏览选择包含 `data.win` 的目录），选择输出格式并点击开始转换：
    - **单文件整合 CIA**：输出 `va11halla-3ds.cia`（约 370 MB），拷入 3DS SD 卡后用 FBI 安装即可。
    - **3DSX + SD 卡资源包**：适用于 Homebrew Launcher 或 Azahar / Citra 模拟器。
