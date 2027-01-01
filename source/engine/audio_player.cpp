@@ -158,14 +158,25 @@ bool AudioPlayer::init(const std::string& baseDir) {
 #ifdef ENABLE_OGG_AUDIO
     if (R_FAILED(ndspInit())) {
         // 兼容未放置 sdmc:/3ds/dspfirm.cdc 的 Azahar / Citra HLE 模拟器：
-        // 传入最小 DSP1 占位头重试一次；实机若未导出 DSP 固件会因签名校验安全返回失败。
+        // 构造满足 DSP1 头结构与段 SHA-256 校验（1 个空段）的 0x300 字节占位固件重试；
+        // Azahar/Citra HLE 不依赖 DSP 机器码，校验通过后即可直接正常发声；
+        // 实机若未导出 DSP 固件会因 RSA 签名校验安全返回失败，不影响稳定性。
         alignas(4) static u8 kHleDummyDsp[0x300] = {0};
+        static constexpr u8 kSha256Empty[32] = {
+            0xE3, 0xB0, 0xC4, 0x42, 0x98, 0xFC, 0x1C, 0x14,
+            0x9A, 0xFB, 0xF4, 0xC8, 0x99, 0x6F, 0xB9, 0x24,
+            0x27, 0xAE, 0x41, 0xE4, 0x64, 0x9B, 0x93, 0x4C,
+            0xA4, 0x95, 0x99, 0x1B, 0x78, 0x52, 0xB8, 0x55
+        };
         kHleDummyDsp[0x100] = 'D';
         kHleDummyDsp[0x101] = 'S';
         kHleDummyDsp[0x102] = 'P';
         kHleDummyDsp[0x103] = '1';
         kHleDummyDsp[0x104] = 0x00;
-        kHleDummyDsp[0x105] = 0x03;
+        kHleDummyDsp[0x105] = 0x03; // binary_size = 0x300
+        kHleDummyDsp[0x10E] = 1;    // num_segments = 1 (offset=0, size=0)
+        std::memcpy(&kHleDummyDsp[0x130], kSha256Empty, sizeof(kSha256Empty));
+
         ndspUseComponent(kHleDummyDsp, sizeof(kHleDummyDsp), 0xFF, 0xFF);
         if (R_FAILED(ndspInit())) {
             ndspUseComponent(nullptr, 0, 0, 0);

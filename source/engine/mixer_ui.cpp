@@ -386,10 +386,10 @@ MixerAction MixerUI::update(
 
         // 若正在查看官方原版酒谱详情图 (recipes_cn_N.vtex)
         if (m_selectedRecipe != DRINK_GLITCH) {
-            if (hitRect(tx, ty, 12, 206, 84, 24)) {
+            if (hitRect(tx, ty, 16, 206, 120, 24)) {
                 m_selectedRecipe = DRINK_GLITCH;
                 audio.playSfx("cancel_sound");
-            } else if (hitRect(tx, ty, 102, 206, 116, 24)) {
+            } else if (hitRect(tx, ty, 184, 206, 120, 24)) {
                 if (m_pinnedRecipe == m_selectedRecipe) {
                     m_pinnedRecipe = DRINK_GLITCH;
                     audio.playSfx("cancel_sound");
@@ -397,9 +397,6 @@ MixerAction MixerUI::update(
                     m_pinnedRecipe = m_selectedRecipe;
                     audio.playSfx("ok_sound");
                 }
-            } else if (hitRect(tx, ty, 224, 206, 84, 24)) {
-                m_tab = BottomTab::MIXER;
-                audio.playSfx("buttonclick");
             }
             return act;
         }
@@ -415,15 +412,12 @@ MixerAction MixerUI::update(
                     return act;
                 }
             }
-            if (hitRect(tx, ty, 16, 204, 80, 24)) {
+            if (hitRect(tx, ty, 16, 204, 96, 24)) {
                 m_recipePage = (m_recipePage > 0) ? m_recipePage - 1 : 5;
                 audio.playSfx("pageturn");
-            } else if (hitRect(tx, ty, 224, 204, 80, 24)) {
+            } else if (hitRect(tx, ty, 208, 204, 96, 24)) {
                 m_recipePage = (m_recipePage < 5) ? m_recipePage + 1 : 0;
                 audio.playSfx("pageturn");
-            } else if (hitRect(tx, ty, 110, 204, 100, 24)) {
-                m_tab = BottomTab::MIXER;
-                audio.playSfx("buttonclick");
             }
             return act;
         }
@@ -439,10 +433,6 @@ MixerAction MixerUI::update(
                         return act;
                     }
                 }
-                if (hitRect(tx, ty, 214, 206, 94, 22)) {
-                    m_tab = BottomTab::MIXER;
-                    audio.playSfx("buttonclick");
-                }
             } else {
                 auto list = (m_recipeSubTab == 1) ? drinksForFlavor(m_recipeFilterIdx) : drinksForType(m_recipeFilterIdx);
                 for (size_t i = 0; i < list.size() && i < 6; ++i) {
@@ -455,9 +445,6 @@ MixerAction MixerUI::update(
                 if (hitRect(tx, ty, 16, 206, 110, 22)) {
                     m_recipeFilterIdx = -1;
                     audio.playSfx("cancel_sound");
-                } else if (hitRect(tx, ty, 214, 206, 94, 22)) {
-                    m_tab = BottomTab::MIXER;
-                    audio.playSfx("buttonclick");
                 }
             }
             return act;
@@ -482,10 +469,6 @@ MixerAction MixerUI::update(
                     showToast(std::string("已倒好瓶装：") + kBottledDrinks[i].name, 1.8f);
                     return act;
                 }
-            }
-            if (hitRect(tx, ty, 214, 206, 94, 22)) {
-                m_tab = BottomTab::MIXER;
-                audio.playSfx("buttonclick");
             }
         }
         return act;
@@ -544,41 +527,34 @@ MixerAction MixerUI::update(
 
         if (m_menuSubMode == 0) {
             for (int s = 0; s < SaveSystem::SLOT_COUNT; ++s) {
-                int y = 34 + s * 42;
-                if (s > 0 && hitRect(tx, ty, 200, y + 6, 50, 26)) {
+                int y = 38 + s * 48;
+                if (s > 0 && hitRect(tx, ty, 200, y + 8, 50, 26)) {
                     act.requestSave = true;
                     act.saveSlot = s;
                     audio.playSfx("ok_sound");
                     return act;
                 }
-                if (hitRect(tx, ty, 256, y + 6, 50, 26)) {
+                if (hitRect(tx, ty, 256, y + 8, 50, 26)) {
                     act.requestLoad = true;
                     act.saveSlot = s;
                     audio.playSfx("ok_sound");
                     return act;
                 }
             }
-            if (hitRect(tx, ty, 8, 206, 304, 26)) {
-                m_tab = BottomTab::MIXER;
-                audio.playSfx("buttonclick");
-            }
         } else {
-            if (hitRect(tx, ty, 16, 40, 288, 30)) {
+            if (hitRect(tx, ty, 16, 44, 288, 34)) {
                 audio.togglePause();
                 audio.playSfx("buttonclick");
-            } else if (hitRect(tx, ty, 16, 78, 288, 30)) {
+            } else if (hitRect(tx, ty, 16, 88, 288, 34)) {
                 audio.setSfxEnabled(!audio.isSfxEnabled());
                 if (audio.isSfxEnabled()) audio.playSfx("ok_sound");
-            } else if (hitRect(tx, ty, 16, 116, 288, 30)) {
+            } else if (hitRect(tx, ty, 16, 132, 288, 34)) {
                 act.toggleLog = true;
                 m_tab = BottomTab::MIXER;
                 audio.playSfx("logshow");
-            } else if (hitRect(tx, ty, 16, 154, 288, 32)) {
+            } else if (hitRect(tx, ty, 16, 176, 288, 34)) {
                 act.goTitle = true;
                 audio.playSfx("cancel_sound");
-            } else if (hitRect(tx, ty, 16, 198, 288, 28)) {
-                m_tab = BottomTab::MIXER;
-                audio.playSfx("buttonclick");
             }
         }
     }
@@ -846,17 +822,14 @@ void MixerUI::renderRecipesTab(AssetLoader& assets, const BitmapFont& font) {
         if (const VTexSprite* bot = assets.getSprite(r.sprite_name, true)) {
             C2D_DrawImageAt(bot->image, 268.0f, 148.0f, 0.24f, nullptr, 1.0f, 1.0f);
         }
-        // 底部导航条：返回 | 固定配方 | 去调酒
-        drawHollowRect(12, 206, 84, 22, 0.26f, COL_GREY);
-        drawCenteredText(font, 12, 206, 84, 22, 0.30f, COL_WHITE, "< 返回");
+        // 底部导航条：返回列表 | 固定配方（右上 × 负责关闭酒谱返回调酒）
+        drawHollowRect(16, 206, 120, 22, 0.26f, COL_GREY);
+        drawCenteredText(font, 16, 206, 120, 22, 0.30f, COL_WHITE, "< 返回");
 
         bool isPinned = (m_pinnedRecipe == m_selectedRecipe);
-        drawHollowRect(102, 206, 116, 22, 0.26f, isPinned ? COL_GOLD : COL_CYAN);
-        drawCenteredText(font, 102, 206, 116, 22, 0.30f, isPinned ? COL_GOLD : COL_CYAN,
+        drawHollowRect(184, 206, 120, 22, 0.26f, isPinned ? COL_GOLD : COL_CYAN);
+        drawCenteredText(font, 184, 206, 120, 22, 0.30f, isPinned ? COL_GOLD : COL_CYAN,
                          isPinned ? "已固定" : "固定配方");
-
-        drawHollowRect(224, 206, 84, 22, 0.26f, COL_WHITE);
-        drawCenteredText(font, 224, 206, 84, 22, 0.30f, COL_WHITE, "去调酒");
         return;
     }
 
@@ -880,14 +853,11 @@ void MixerUI::renderRecipesTab(AssetLoader& assets, const BitmapFont& font) {
             font.drawText(260.0f, y + 9.0f, 0.25f, COL_GREY, price);
         }
 
-        drawHollowRect(16, 204, 80, 22, 0.22f, COL_GREY);
-        drawCenteredText(font, 16, 204, 80, 22, 0.26f, COL_WHITE, "< 上一页");
+        drawHollowRect(16, 204, 96, 22, 0.22f, COL_GREY);
+        drawCenteredText(font, 16, 204, 96, 22, 0.26f, COL_WHITE, "< 上一页");
 
-        drawHollowRect(110, 204, 100, 22, 0.22f, COL_CYAN);
-        drawCenteredText(font, 110, 204, 100, 22, 0.26f, COL_CYAN, "返回调酒");
-
-        drawHollowRect(224, 204, 80, 22, 0.22f, COL_GREY);
-        drawCenteredText(font, 224, 204, 80, 22, 0.26f, COL_WHITE, "下一页 >");
+        drawHollowRect(208, 204, 96, 22, 0.22f, COL_GREY);
+        drawCenteredText(font, 208, 204, 96, 22, 0.26f, COL_WHITE, "下一页 >");
         return;
     }
 
@@ -902,8 +872,6 @@ void MixerUI::renderRecipesTab(AssetLoader& assets, const BitmapFont& font) {
                 float y = static_cast<float>(66 + i * 28);
                 font.drawText(40.0f, y, 0.25f, COL_GREY, labels[i]);
             }
-            drawHollowRect(214, 206, 94, 22, 0.22f, COL_CYAN);
-            drawCenteredText(font, 214, 206, 94, 22, 0.26f, COL_CYAN, "返回调酒");
         } else {
             const char* catName = (m_recipeSubTab == 1) ? kFlavorLabels[m_recipeFilterIdx] : kTypeLabels[m_recipeFilterIdx];
             font.drawText(22.0f, 32.0f, 0.25f, COL_WHITE, catName);
@@ -919,9 +887,6 @@ void MixerUI::renderRecipesTab(AssetLoader& assets, const BitmapFont& font) {
 
             drawHollowRect(16, 206, 110, 22, 0.22f, COL_GREY);
             drawCenteredText(font, 16, 206, 110, 22, 0.26f, COL_WHITE, "< 返回分类");
-
-            drawHollowRect(214, 206, 94, 22, 0.22f, COL_CYAN);
-            drawCenteredText(font, 214, 206, 94, 22, 0.26f, COL_CYAN, "返回调酒");
         }
         return;
     }
@@ -944,8 +909,6 @@ void MixerUI::renderRecipesTab(AssetLoader& assets, const BitmapFont& font) {
         std::vector<BitmapFont::ColorSpan> descSpans = { { kBottledDrinks[i].desc, COL_GREY } };
         font.drawRichWrapped(bx + 44.0f, by + 26.0f, 0.25f, 92.0f, descSpans, -1, 2);
     }
-    drawHollowRect(214, 206, 94, 22, 0.22f, COL_CYAN);
-    drawCenteredText(font, 214, 206, 94, 22, 0.26f, COL_CYAN, "返回调酒");
 }
 
 void MixerUI::renderJukeboxTab(const BitmapFont& font, const AudioPlayer& audio) {
@@ -1019,44 +982,37 @@ void MixerUI::renderMenuTab(const BitmapFont& font, const SaveSystem& saves, con
     if (m_menuSubMode == 0) {
         const char* names[4] = { "自动存档", "存档位 1", "存档位 2", "存档位 3" };
         for (int s = 0; s < SaveSystem::SLOT_COUNT; ++s) {
-            float y = static_cast<float>(34 + s * 42);
-            C2D_DrawRectSolid(8, y, 0.08f, BOT_W - 16, 38, COL_BLACK);
-            drawHollowRect(8, y, BOT_W - 16, 38, 0.12f, COL_FRAME_LINE);
+            float y = static_cast<float>(38 + s * 48);
+            C2D_DrawRectSolid(8, y, 0.08f, BOT_W - 16, 42, COL_BLACK);
+            drawHollowRect(8, y, BOT_W - 16, 42, 0.12f, COL_FRAME_LINE);
 
-            font.drawText(16, y + 4, 0.25f, (s == 0) ? COL_CYAN : COL_WHITE, names[s]);
-            font.drawText(16, y + 20, 0.25f, COL_GREY, saves.getSlotSummary(s));
+            font.drawText(16, y + 6, 0.25f, (s == 0) ? COL_CYAN : COL_WHITE, names[s]);
+            font.drawText(16, y + 23, 0.25f, COL_GREY, saves.getSlotSummary(s));
 
             if (s > 0) {
-                drawHollowRect(200, y + 6, 50, 26, 0.16f, COL_GREEN);
-                drawCenteredText(font, 200, y + 6, 50, 26, 0.25f, COL_GREEN, "保存");
+                drawHollowRect(200, y + 8, 50, 26, 0.16f, COL_GREEN);
+                drawCenteredText(font, 200, y + 8, 50, 26, 0.25f, COL_GREEN, "保存");
             }
             bool has = saves.exists(s);
-            drawHollowRect(256, y + 6, 50, 26, 0.16f, has ? COL_CYAN : COL_DIM);
-            drawCenteredText(font, 256, y + 6, 50, 26, 0.25f, has ? COL_WHITE : COL_DIM, "读取");
+            drawHollowRect(256, y + 8, 50, 26, 0.16f, has ? COL_CYAN : COL_DIM);
+            drawCenteredText(font, 256, y + 8, 50, 26, 0.25f, has ? COL_WHITE : COL_DIM, "读取");
         }
-        C2D_DrawRectSolid(8, 206, 0.10f, 304, 26, COL_BLACK);
-        drawHollowRect(8, 206, 304, 26, 0.14f, COL_FRAME_LINE);
-        drawCenteredText(font, 8, 206, 304, 26, 0.25f, COL_WHITE, "返回调酒终端");
     } else {
-        C2D_DrawRectSolid(16, 40, 0.10f, 288, 30, COL_BLACK);
-        drawHollowRect(16, 40, 288, 30, 0.14f, COL_FRAME_LINE);
-        drawCenteredText(font, 16, 40, 288, 30, 0.25f, COL_WHITE, audio.isPaused() ? "背景音乐：暂停" : "背景音乐：开启");
+        C2D_DrawRectSolid(16, 44, 0.10f, 288, 34, COL_BLACK);
+        drawHollowRect(16, 44, 288, 34, 0.14f, COL_FRAME_LINE);
+        drawCenteredText(font, 16, 44, 288, 34, 0.25f, COL_WHITE, audio.isPaused() ? "背景音乐：暂停" : "背景音乐：开启");
 
-        C2D_DrawRectSolid(16, 78, 0.10f, 288, 30, COL_BLACK);
-        drawHollowRect(16, 78, 288, 30, 0.14f, COL_FRAME_LINE);
-        drawCenteredText(font, 16, 78, 288, 30, 0.25f, COL_WHITE, audio.isSfxEnabled() ? "交互音效：开启" : "交互音效：关闭");
+        C2D_DrawRectSolid(16, 88, 0.10f, 288, 34, COL_BLACK);
+        drawHollowRect(16, 88, 288, 34, 0.14f, COL_FRAME_LINE);
+        drawCenteredText(font, 16, 88, 288, 34, 0.25f, COL_WHITE, audio.isSfxEnabled() ? "交互音效：开启" : "交互音效：关闭");
 
-        C2D_DrawRectSolid(16, 116, 0.10f, 288, 30, COL_BLACK);
-        drawHollowRect(16, 116, 288, 30, 0.14f, COL_CYAN);
-        drawCenteredText(font, 16, 116, 288, 30, 0.25f, COL_CYAN, "对话记录");
+        C2D_DrawRectSolid(16, 132, 0.10f, 288, 34, COL_BLACK);
+        drawHollowRect(16, 132, 288, 34, 0.14f, COL_CYAN);
+        drawCenteredText(font, 16, 132, 288, 34, 0.25f, COL_CYAN, "对话记录");
 
-        C2D_DrawRectSolid(16, 154, 0.10f, 288, 32, COL_BLACK);
-        drawHollowRect(16, 154, 288, 32, 0.14f, COL_PINK);
-        drawCenteredText(font, 16, 154, 288, 32, 0.25f, COL_PINK, "返回标题画面");
-
-        C2D_DrawRectSolid(16, 198, 0.10f, 288, 28, COL_BLACK);
-        drawHollowRect(16, 198, 288, 28, 0.14f, COL_FRAME_LINE);
-        drawCenteredText(font, 16, 198, 288, 28, 0.25f, COL_WHITE, "返回调酒终端");
+        C2D_DrawRectSolid(16, 176, 0.10f, 288, 34, COL_BLACK);
+        drawHollowRect(16, 176, 288, 34, 0.14f, COL_PINK);
+        drawCenteredText(font, 16, 176, 288, 34, 0.25f, COL_PINK, "返回标题画面");
     }
 }
 
