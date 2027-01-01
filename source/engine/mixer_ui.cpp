@@ -542,19 +542,16 @@ MixerAction MixerUI::update(
                 }
             }
         } else {
-            if (hitRect(tx, ty, 16, 44, 288, 34)) {
+            if (hitRect(tx, ty, 16, 56, 288, 36)) {
                 audio.togglePause();
                 audio.playSfx("buttonclick");
-            } else if (hitRect(tx, ty, 16, 88, 288, 34)) {
+            } else if (hitRect(tx, ty, 16, 106, 288, 36)) {
                 audio.setSfxEnabled(!audio.isSfxEnabled());
                 if (audio.isSfxEnabled()) audio.playSfx("ok_sound");
-            } else if (hitRect(tx, ty, 16, 132, 288, 34)) {
+            } else if (hitRect(tx, ty, 16, 156, 288, 36)) {
                 act.toggleLog = true;
                 m_tab = BottomTab::MIXER;
                 audio.playSfx("logshow");
-            } else if (hitRect(tx, ty, 16, 176, 288, 34)) {
-                act.goTitle = true;
-                audio.playSfx("cancel_sound");
             }
         }
     }
@@ -998,21 +995,17 @@ void MixerUI::renderMenuTab(const BitmapFont& font, const SaveSystem& saves, con
             drawCenteredText(font, 256, y + 8, 50, 26, 0.25f, has ? COL_WHITE : COL_DIM, "读取");
         }
     } else {
-        C2D_DrawRectSolid(16, 44, 0.10f, 288, 34, COL_BLACK);
-        drawHollowRect(16, 44, 288, 34, 0.14f, COL_FRAME_LINE);
-        drawCenteredText(font, 16, 44, 288, 34, 0.25f, COL_WHITE, audio.isPaused() ? "背景音乐：暂停" : "背景音乐：开启");
+        C2D_DrawRectSolid(16, 56, 0.10f, 288, 36, COL_BLACK);
+        drawHollowRect(16, 56, 288, 36, 0.14f, COL_FRAME_LINE);
+        drawCenteredText(font, 16, 56, 288, 36, 0.25f, COL_WHITE, audio.isPaused() ? "背景音乐：暂停" : "背景音乐：开启");
 
-        C2D_DrawRectSolid(16, 88, 0.10f, 288, 34, COL_BLACK);
-        drawHollowRect(16, 88, 288, 34, 0.14f, COL_FRAME_LINE);
-        drawCenteredText(font, 16, 88, 288, 34, 0.25f, COL_WHITE, audio.isSfxEnabled() ? "交互音效：开启" : "交互音效：关闭");
+        C2D_DrawRectSolid(16, 106, 0.10f, 288, 36, COL_BLACK);
+        drawHollowRect(16, 106, 288, 36, 0.14f, COL_FRAME_LINE);
+        drawCenteredText(font, 16, 106, 288, 36, 0.25f, COL_WHITE, audio.isSfxEnabled() ? "交互音效：开启" : "交互音效：关闭");
 
-        C2D_DrawRectSolid(16, 132, 0.10f, 288, 34, COL_BLACK);
-        drawHollowRect(16, 132, 288, 34, 0.14f, COL_CYAN);
-        drawCenteredText(font, 16, 132, 288, 34, 0.25f, COL_CYAN, "对话记录");
-
-        C2D_DrawRectSolid(16, 176, 0.10f, 288, 34, COL_BLACK);
-        drawHollowRect(16, 176, 288, 34, 0.14f, COL_PINK);
-        drawCenteredText(font, 16, 176, 288, 34, 0.25f, COL_PINK, "返回标题画面");
+        C2D_DrawRectSolid(16, 156, 0.10f, 288, 36, COL_BLACK);
+        drawHollowRect(16, 156, 288, 36, 0.14f, COL_CYAN);
+        drawCenteredText(font, 16, 156, 288, 36, 0.25f, COL_CYAN, "对话记录");
     }
 }
 
