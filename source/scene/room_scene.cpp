@@ -181,14 +181,7 @@ RoomAction RoomScene::update(
         if (m_toastTimer < 0.0f) m_toastTimer = 0.0f;
     }
 
-    // 快捷键：按 A 直接去酒吧上班（锁屏/桌面时）
-    if ((kDown & KEY_A) && (m_page == TabletPage::LOCKSCREEN || m_page == TabletPage::HOME)) {
-        audio.playSfx("door");
-        act.goToWork = true;
-        return act;
-    }
-
-    // 按 B 键逐级返回平板上一页
+    // 按 B 键逐级返回平板上一页（已取消按 A 直接去上班，防误触，需点击下屏右下角「上班->」）
     if (kDown & KEY_B) {
         if (m_page == TabletPage::APP_READER) {
             m_page = TabletPage::APP_LIST;
@@ -509,8 +502,8 @@ void RoomScene::renderTop(AssetLoader& assets, const BitmapFont& font, int day, 
     std::vector<BitmapFont::ColorSpan> spans = { { dialogTxt, COL_WHITE } };
     font.drawRichWrapped(bx + 6.0f, by + 4.0f, 0.50f, bw - 12.0f, spans, -1, 2);
 
-    // 最底部原版极简信息行（左侧原版退出/上班提示，右侧纯白存款 $XXX）
-    font.drawText(bx, 226.0f, 0.50f, COL_WHITE, "按 A 去酒吧上班");
+    // 最底部原版极简信息行（左侧触屏提示，右侧纯白存款 $XXX）
+    font.drawText(bx, 226.0f, 0.50f, COL_DIM, "点下屏 [上班->] 前往酒吧");
 
     char monBuf[32];
     std::snprintf(monBuf, sizeof(monBuf), "存款：$%d", money);

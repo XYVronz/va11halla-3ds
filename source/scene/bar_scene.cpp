@@ -408,7 +408,6 @@ BarResult BarScene::update(
 
     if ((kDown & KEY_A) || (kDown & KEY_B)) {
         m_vm.advance(m_typewriterChars, audio);
-        audio.playSfx("click_sound");
 
         // 营业中段自动插入原版中场休息（Break Time）：仅工作日 Day 1..18，过半场且非点单/非分支时触发一次
         int curDay = m_vm.dayIndex();

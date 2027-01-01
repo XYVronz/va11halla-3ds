@@ -179,7 +179,6 @@ TitleAction TitleScene::update(
                 m_introChars = static_cast<float>(totalCp);
                 return act;
             }
-            audio.playSfx("click_sound");
         } else if (m_introChars >= static_cast<float>(totalCp) && m_introTimer > 6.2f) {
             wantNext = true;
         }
