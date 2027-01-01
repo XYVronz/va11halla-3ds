@@ -15,7 +15,7 @@ enum class BottomTab {
     MIXER = 0,   // 原版调酒终端 (bar_mixer_frame 1:1)
     RECIPES = 1, // 原版蓝框 CALICOMP 1.1 酒谱窗口 (按名称/按口味/按种类/瓶装饮品)
     JUKEBOX = 2, // 80 首原声点唱机
-    MENU = 3     // 存档/读取 / 章节回顾 / 设置 / 对话记录
+    MENU = 3     // 存档/读取 / 设置 / 对话记录
 };
 
 enum class MixerPhase {
@@ -57,15 +57,11 @@ struct MixerAction {
     bool served = false;
     MixedDrink drink{};
 
-    bool requestDay = false;
-    int targetDay = 0;
-
     bool requestSave = false;
     bool requestLoad = false;
     int saveSlot = 1;
 
     bool toggleLog = false;
-    bool goRoom = false;
     bool goTitle = false;
 };
 

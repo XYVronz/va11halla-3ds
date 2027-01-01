@@ -435,13 +435,6 @@ BarResult BarScene::update(
         m_logScroll = 0;
         return res;
     }
-    if (act.goRoom) {
-        int rd = m_vm.dayIndex();
-        if (rd < DAY_MIN_MAIN || rd > DAY_MAX_MAIN) rd = 1;
-        res.goRoom = true;
-        res.nextRoomDay = rd;
-        return res;
-    }
     if (act.goTitle) {
         res.goTitle = true;
         return res;
@@ -452,12 +445,6 @@ BarResult BarScene::update(
     }
     if (act.requestLoad) {
         doLoad(act.saveSlot, assets, audio, saves, res);
-        return res;
-    }
-    if (act.requestDay) {
-        startScenario(act.targetDay, 0, m_vm.money(), m_vm.servedCount(), m_ownedItems, m_perfectDays,
-                      m_vm.storyFlags(), m_vm.drunkServed(), m_shmupHigh, false, assets, audio, true);
-        doSave(SaveSystem::SLOT_AUTO, false, act.targetDay, audio, saves, false);
         return res;
     }
     if (act.served) {

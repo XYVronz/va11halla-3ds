@@ -157,8 +157,21 @@ bool AudioPlayer::init(const std::string& baseDir) {
 
 #ifdef ENABLE_OGG_AUDIO
     if (R_FAILED(ndspInit())) {
-        m_initialized = false;
-        return false;
+        // 兼容未放置 sdmc:/3ds/dspfirm.cdc 的 Azahar / Citra HLE 模拟器：
+        // 传入最小 DSP1 占位头重试一次；实机若未导出 DSP 固件会因签名校验安全返回失败。
+        alignas(4) static u8 kHleDummyDsp[0x300] = {0};
+        kHleDummyDsp[0x100] = 'D';
+        kHleDummyDsp[0x101] = 'S';
+        kHleDummyDsp[0x102] = 'P';
+        kHleDummyDsp[0x103] = '1';
+        kHleDummyDsp[0x104] = 0x00;
+        kHleDummyDsp[0x105] = 0x03;
+        ndspUseComponent(kHleDummyDsp, sizeof(kHleDummyDsp), 0xFF, 0xFF);
+        if (R_FAILED(ndspInit())) {
+            ndspUseComponent(nullptr, 0, 0, 0);
+            m_initialized = false;
+            return false;
+        }
     }
     ndspSetOutputMode(NDSP_OUTPUT_STEREO);
     m_impl = new Impl();

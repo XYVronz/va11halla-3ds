@@ -523,20 +523,16 @@ MixerAction MixerUI::update(
         return act;
     }
 
-    // ================== View 4: 系统菜单（读取/保存、设置、章节回顾） ==================
+    // ================== View 4: 系统菜单（读取/保存、设置） ==================
     if (m_tab == BottomTab::MENU) {
-        // 顶部子栏：读取/保存 | 设置 | 章节回顾 | 返回调酒
+        // 顶部子栏：读取/保存 | 设置 | 返回调酒
         if (ty >= 4 && ty <= 26) {
-            if (tx < 82) {
+            if (tx < 110) {
                 m_menuSubMode = 0;
                 audio.playSfx("buttonclick");
                 return act;
-            } else if (tx < 156) {
+            } else if (tx < 210) {
                 m_menuSubMode = 1;
-                audio.playSfx("buttonclick");
-                return act;
-            } else if (tx < 236) {
-                m_menuSubMode = 2;
                 audio.playSfx("buttonclick");
                 return act;
             } else {
@@ -566,7 +562,7 @@ MixerAction MixerUI::update(
                 m_tab = BottomTab::MIXER;
                 audio.playSfx("buttonclick");
             }
-        } else if (m_menuSubMode == 1) {
+        } else {
             if (hitRect(tx, ty, 16, 40, 288, 30)) {
                 audio.togglePause();
                 audio.playSfx("buttonclick");
@@ -577,31 +573,12 @@ MixerAction MixerUI::update(
                 act.toggleLog = true;
                 m_tab = BottomTab::MIXER;
                 audio.playSfx("logshow");
-            } else if (hitRect(tx, ty, 16, 154, 140, 32)) {
-                act.goRoom = true;
-                audio.playSfx("door");
-            } else if (hitRect(tx, ty, 164, 154, 140, 32)) {
+            } else if (hitRect(tx, ty, 16, 154, 288, 32)) {
                 act.goTitle = true;
                 audio.playSfx("cancel_sound");
             } else if (hitRect(tx, ty, 16, 198, 288, 28)) {
                 m_tab = BottomTab::MIXER;
                 audio.playSfx("buttonclick");
-            }
-        } else {
-            // 章节回顾 5 列网格（0=序幕, 1..19=12/13..12/31, 20=自由）
-            for (int i = 0; i <= DAY_FREE_MIX; ++i) {
-                int col = i % 5;
-                int row = i / 5;
-                int bx = 8 + col * 62;
-                int by = 34 + row * 38;
-                if (hitRect(tx, ty, bx, by, 58, 32)) {
-                    act.requestDay = true;
-                    act.targetDay = i;
-                    m_tab = BottomTab::MIXER;
-                    resetMixer();
-                    audio.playSfx("ok_sound");
-                    return act;
-                }
             }
         }
     }
@@ -1024,18 +1001,19 @@ void MixerUI::renderJukeboxTab(const BitmapFont& font, const AudioPlayer& audio)
 }
 
 void MixerUI::renderMenuTab(const BitmapFont& font, const SaveSystem& saves, const AudioPlayer& audio, int currentDay) {
+    (void)currentDay;
     C2D_DrawRectSolid(0, 0, 0.02f, BOT_W, BOT_H, COL_FRAME_BG);
 
-    const char* subLabels[4] = { "读取/保存", "设置", "章节回顾", "返回调酒" };
-    const int xs[4] = { 6, 86, 160, 240 };
-    const int ws[4] = { 76, 70, 76, 74 };
-    for (int i = 0; i < 4; ++i) {
-        bool act = (i < 3 && m_menuSubMode == i);
+    const char* subLabels[3] = { "读取/保存", "设置", "返回调酒" };
+    const int xs[3] = { 6, 110, 214 };
+    const int ws[3] = { 100, 100, 100 };
+    for (int i = 0; i < 3; ++i) {
+        bool act = (i < 2 && m_menuSubMode == i);
         C2D_DrawRectSolid(static_cast<float>(xs[i]), 4.0f, 0.10f, static_cast<float>(ws[i]), 22.0f, COL_BLACK);
         drawHollowRect(static_cast<float>(xs[i]), 4.0f, static_cast<float>(ws[i]), 22.0f, 0.14f,
-                       (i == 3) ? COL_CYAN : (act ? COL_PINK : COL_FRAME_LINE));
+                       (i == 2) ? COL_CYAN : (act ? COL_PINK : COL_FRAME_LINE));
         drawCenteredText(font, static_cast<float>(xs[i]), 4.0f, static_cast<float>(ws[i]), 22.0f, 0.25f,
-                         (i == 3) ? COL_CYAN : (act ? COL_WHITE : COL_GREY), subLabels[i]);
+                         (i == 2) ? COL_CYAN : (act ? COL_WHITE : COL_GREY), subLabels[i]);
     }
 
     if (m_menuSubMode == 0) {
@@ -1059,7 +1037,7 @@ void MixerUI::renderMenuTab(const BitmapFont& font, const SaveSystem& saves, con
         C2D_DrawRectSolid(8, 206, 0.10f, 304, 26, COL_BLACK);
         drawHollowRect(8, 206, 304, 26, 0.14f, COL_FRAME_LINE);
         drawCenteredText(font, 8, 206, 304, 26, 0.25f, COL_WHITE, "返回调酒终端");
-    } else if (m_menuSubMode == 1) {
+    } else {
         C2D_DrawRectSolid(16, 40, 0.10f, 288, 30, COL_BLACK);
         drawHollowRect(16, 40, 288, 30, 0.14f, COL_FRAME_LINE);
         drawCenteredText(font, 16, 40, 288, 30, 0.25f, COL_WHITE, audio.isPaused() ? "背景音乐：暂停" : "背景音乐：开启");
@@ -1072,33 +1050,13 @@ void MixerUI::renderMenuTab(const BitmapFont& font, const SaveSystem& saves, con
         drawHollowRect(16, 116, 288, 30, 0.14f, COL_CYAN);
         drawCenteredText(font, 16, 116, 288, 30, 0.25f, COL_CYAN, "对话记录");
 
-        C2D_DrawRectSolid(16, 154, 0.10f, 140, 32, COL_BLACK);
-        drawHollowRect(16, 154, 140, 32, 0.14f, COL_GREY);
-        drawCenteredText(font, 16, 154, 140, 32, 0.25f, COL_WHITE, "返回 Jill 公寓");
-
-        C2D_DrawRectSolid(164, 154, 0.10f, 140, 32, COL_BLACK);
-        drawHollowRect(164, 154, 140, 32, 0.14f, COL_PINK);
-        drawCenteredText(font, 164, 154, 140, 32, 0.25f, COL_PINK, "返回标题画面");
+        C2D_DrawRectSolid(16, 154, 0.10f, 288, 32, COL_BLACK);
+        drawHollowRect(16, 154, 288, 32, 0.14f, COL_PINK);
+        drawCenteredText(font, 16, 154, 288, 32, 0.25f, COL_PINK, "返回标题画面");
 
         C2D_DrawRectSolid(16, 198, 0.10f, 288, 28, COL_BLACK);
         drawHollowRect(16, 198, 288, 28, 0.14f, COL_FRAME_LINE);
         drawCenteredText(font, 16, 198, 288, 28, 0.25f, COL_WHITE, "返回调酒终端");
-    } else {
-        for (int i = 0; i <= DAY_FREE_MIX; ++i) {
-            int col = i % 5;
-            int row = i / 5;
-            float bx = static_cast<float>(8 + col * 62);
-            float by = static_cast<float>(34 + row * 38);
-            bool cur = (i == currentDay);
-            C2D_DrawRectSolid(bx, by, 0.10f, 58.0f, 32.0f, COL_BLACK);
-            drawHollowRect(bx, by, 58.0f, 32.0f, 0.14f, cur ? COL_PINK : COL_FRAME_LINE);
-
-            char lbl[16];
-            if (i == DAY_TUTORIAL) std::snprintf(lbl, sizeof(lbl), "序幕");
-            else if (i == DAY_FREE_MIX) std::snprintf(lbl, sizeof(lbl), "自由");
-            else std::snprintf(lbl, sizeof(lbl), "12/%d", 12 + i);
-            drawCenteredText(font, bx, by, 58.0f, 32.0f, 0.25f, cur ? COL_PINK : COL_WHITE, lbl);
-        }
     }
 }
 

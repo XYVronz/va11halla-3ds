@@ -294,19 +294,16 @@ TitleAction TitleScene::update(
         }
         if (touchDown) {
             int tx = touch.px, ty = touch.py;
-            if (hitRect(tx, ty, 24, 38, 272, 34)) {
+            if (hitRect(tx, ty, 24, 46, 272, 36)) {
                 audio.setSfxEnabled(!audio.isSfxEnabled());
                 if (audio.isSfxEnabled()) audio.playSfx("ok_sound");
-            } else if (hitRect(tx, ty, 24, 80, 272, 34)) {
+            } else if (hitRect(tx, ty, 24, 92, 272, 36)) {
                 m_skipIntro = !m_skipIntro;
                 audio.playSfx("buttonclick");
-            } else if (hitRect(tx, ty, 24, 122, 272, 34)) {
-                audio.playSfx("door");
-                act.openRoomDay = true;
-            } else if (hitRect(tx, ty, 24, 164, 272, 30)) {
+            } else if (hitRect(tx, ty, 24, 138, 272, 36)) {
                 audio.nextTrack();
                 audio.playSfx("jukechange");
-            } else if (hitRect(tx, ty, 90, 202, 140, 28)) {
+            } else if (hitRect(tx, ty, 90, 200, 140, 30)) {
                 m_sub = TitleSubMenu::NONE;
                 audio.playSfx("cancel_sound");
             }
@@ -521,14 +518,13 @@ void TitleScene::renderBottom(
             font.drawText(36, y + (h - 12) * 0.5f, 0.3f, COL_WHITE, txt);
         };
 
-        drawRow(38, 34, std::string("音效：") + (audio.isSfxEnabled() ? "开启" : "关闭"), COL_CYAN);
-        drawRow(80, 34, std::string("开场动画：") + (m_skipIntro ? "跳过" : "播放"), COL_GOLD);
-        drawRow(122, 34, "进入 Jill 公寓", COL_ACCENT);
-        drawRow(164, 30, "音乐：" + audio.currentTrackTitle(), COL_DIM);
+        drawRow(46, 36, std::string("音效：") + (audio.isSfxEnabled() ? "开启" : "关闭"), COL_CYAN);
+        drawRow(92, 36, std::string("开场动画：") + (m_skipIntro ? "跳过" : "播放"), COL_GOLD);
+        drawRow(138, 36, "音乐：" + audio.currentTrackTitle(), COL_DIM);
 
-        C2D_DrawRectSolid(90, 202, 0.2f, 140, 28, COL_PANEL);
-        C2D_DrawRectSolid(90, 202, 0.25f, 140, 1, COL_BORDER);
-        font.drawText(146, 210, 0.3f, COL_WHITE, "返回");
+        C2D_DrawRectSolid(90, 200, 0.2f, 140, 30, COL_PANEL);
+        C2D_DrawRectSolid(90, 200, 0.25f, 140, 1, COL_BORDER);
+        font.drawText(146, 209, 0.3f, COL_WHITE, "返回");
     } else if (m_sub == TitleSubMenu::EXTRAS) {
         const char* hdr = "扩展内容";
         font.drawText((BOT_W - font.measureWidth(hdr)) * 0.5f, 10, 0.3f, COL_CYAN, hdr);
