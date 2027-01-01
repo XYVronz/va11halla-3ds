@@ -249,8 +249,8 @@ void AudioPlayer::playBgm(const std::string& trackName) {
     ndspChnSetRate(0, static_cast<float>(m_impl->bgmRate));
     ndspChnSetFormat(0, m_impl->bgmChannels == 1 ? NDSP_FORMAT_MONO_PCM16 : NDSP_FORMAT_STEREO_PCM16);
     float mix[12] = {0};
-    mix[0] = 0.68f;
-    mix[1] = 0.68f;
+    mix[0] = 0.78f;
+    mix[1] = 0.78f;
     ndspChnSetMix(0, mix);
 
     m_impl->fillBgmBuffer(0);
@@ -286,8 +286,8 @@ void AudioPlayer::playTrackIndex(int index) {
     ndspChnSetRate(0, static_cast<float>(m_impl->bgmRate));
     ndspChnSetFormat(0, m_impl->bgmChannels == 1 ? NDSP_FORMAT_MONO_PCM16 : NDSP_FORMAT_STEREO_PCM16);
     float mix[12] = {0};
-    mix[0] = 0.68f;
-    mix[1] = 0.68f;
+    mix[0] = 0.78f;
+    mix[1] = 0.78f;
     ndspChnSetMix(0, mix);
 
     m_impl->fillBgmBuffer(0);
@@ -339,8 +339,8 @@ void AudioPlayer::playSfx(const std::string& sfxName) {
     ndspChnSetFormat(ch, sfx->channels == 1 ? NDSP_FORMAT_MONO_PCM16 : NDSP_FORMAT_STEREO_PCM16);
 
     float mix[12] = {0};
-    mix[0] = 0.85f;
-    mix[1] = 0.85f;
+    mix[0] = 0.45f;
+    mix[1] = 0.45f;
     ndspChnSetMix(ch, mix);
 
     ndspWaveBuf& wb = m_impl->sfxWaveBuf[slot];

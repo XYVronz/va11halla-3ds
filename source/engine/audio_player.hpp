@@ -50,7 +50,7 @@ private:
     std::string m_currentTrackTitle = "无音乐";
     bool m_initialized = false;
     bool m_paused = false;
-    bool m_sfxEnabled = true;
+    bool m_sfxEnabled = false;
 
 #ifdef ENABLE_OGG_AUDIO
     struct Impl;
