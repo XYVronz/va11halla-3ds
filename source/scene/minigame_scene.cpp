@@ -48,6 +48,7 @@ void MinigameScene::resetRun(AudioPlayer& audio) {
     m_enemies.clear();
     m_booms.clear();
 
+    audio.setAutoAdvance(false);
     audio.playBgm("stage_theme");
 }
 
@@ -71,6 +72,7 @@ void MinigameScene::spawnBoss(AudioPlayer& audio) {
     m_bossHp = m_bossMaxHp;
     m_bossTimer = 0.0f;
     m_bossFireCd = 1.0f;
+    audio.setAutoAdvance(false);
     audio.playBgm("base_of_the_titans");
     audio.playSfx("prompt");
 }
@@ -275,7 +277,8 @@ ShmupResult MinigameScene::update(
         m_hp = std::min(5, m_hp + 1);
         m_booms.push_back({ m_bossX - 16.0f, m_bossY - 16.0f, 0.0f });
         audio.playSfx("explosion2");
-        audio.playBgm("stage_theme");
+        audio.setAutoAdvance(false);
+    audio.playBgm("stage_theme");
     }
 
     // 更新爆炸动画

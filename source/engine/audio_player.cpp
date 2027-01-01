@@ -28,6 +28,8 @@ struct AudioPlayer::Impl {
 
     OggVorbis_File vf{};
     bool vf_open = false;
+    bool eofReached = false;
+    bool playingFromPlaylist = false;
     ndspWaveBuf bgmWaveBuf[2]{};
     int16_t* bgmPcmBuf[2] = {nullptr, nullptr};
     int bgmChannels = 2;
@@ -37,8 +39,8 @@ struct AudioPlayer::Impl {
     int nextSfxCh = 0;
     std::unordered_map<std::string, CachedSfx> sfxCache;
 
-    void fillBgmBuffer(int idx) {
-        if (!vf_open) return;
+    void fillBgmBuffer(int idx, bool autoAdvance) {
+        if (!vf_open || eofReached) return;
         int16_t* dst = bgmPcmBuf[idx];
         int bytesNeeded = BUF_SAMPLES * bgmChannels * sizeof(int16_t);
         int filled = 0;
@@ -46,6 +48,10 @@ struct AudioPlayer::Impl {
         while (filled < bytesNeeded) {
             long ret = ov_read(&vf, reinterpret_cast<char*>(dst) + filled, bytesNeeded - filled, &bitstream);
             if (ret == 0) {
+                if (autoAdvance && playingFromPlaylist) {
+                    eofReached = true;
+                    break;
+                }
                 ov_pcm_seek(&vf, 0);
             } else if (ret < 0) {
                 break;
@@ -53,9 +59,11 @@ struct AudioPlayer::Impl {
                 filled += static_cast<int>(ret);
             }
         }
-        bgmWaveBuf[idx].nsamples = filled / (bgmChannels * sizeof(int16_t));
-        DSP_FlushDataCache(dst, filled);
-        ndspChnWaveBufAdd(0, &bgmWaveBuf[idx]);
+        if (filled > 0) {
+            bgmWaveBuf[idx].nsamples = filled / (bgmChannels * sizeof(int16_t));
+            DSP_FlushDataCache(dst, filled);
+            ndspChnWaveBufAdd(0, &bgmWaveBuf[idx]);
+        }
     }
 
     void clearSfxCache() {
@@ -135,13 +143,38 @@ AudioPlayer::~AudioPlayer() {
 
 void AudioPlayer::loadPlaylist() {
     m_playlist.clear();
+    // 过滤非点唱机曲目的短过场/启动音效/拆段重复文件（仍可通过 playBgm 直接按文件名播放）
+    static const char* kSkipFromJukebox[] = {
+        "calicomp_startup",
+        "calicomp_shutdown",
+        "safe_haven_intro",
+        "safe_haven_loop",
+        "friendly_conversation_loop",
+        "another_satisfied_customer_loop",
+        "transition_1",
+        "transition_2",
+        "better_luck_next_time",
+        "ambient_sound",
+        "intro_edit",
+        "introsong",
+    };
+    auto isSkipped = [&](const std::string& f) {
+        for (const char* s : kSkipFromJukebox) {
+            if (f == s) return true;
+        }
+        return false;
+    };
+
     std::ifstream ifs(m_baseDir + "/bgm/playlist.txt");
     std::string line;
     while (std::getline(ifs, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
         size_t sep = line.find('|');
         if (sep != std::string::npos) {
-            m_playlist.push_back({ line.substr(0, sep), line.substr(sep + 1) });
+            std::string file = line.substr(0, sep);
+            if (!isSkipped(file)) {
+                m_playlist.push_back({ file, line.substr(sep + 1) });
+            }
         }
     }
     if (m_playlist.empty()) {
@@ -242,6 +275,8 @@ void AudioPlayer::playBgm(const std::string& trackName) {
     m_impl->bgmChannels = vi ? vi->channels : 2;
     m_impl->bgmRate = vi ? static_cast<int>(vi->rate) : 44100;
     m_impl->vf_open = true;
+    m_impl->eofReached = false;
+    m_impl->playingFromPlaylist = false;
     m_paused = false;
 
     ndspChnReset(0);
@@ -253,8 +288,8 @@ void AudioPlayer::playBgm(const std::string& trackName) {
     mix[1] = 0.78f;
     ndspChnSetMix(0, mix);
 
-    m_impl->fillBgmBuffer(0);
-    m_impl->fillBgmBuffer(1);
+    m_impl->fillBgmBuffer(0, false);
+    m_impl->fillBgmBuffer(1, false);
 #endif
 }
 
@@ -279,6 +314,8 @@ void AudioPlayer::playTrackIndex(int index) {
     m_impl->bgmChannels = vi ? vi->channels : 2;
     m_impl->bgmRate = vi ? static_cast<int>(vi->rate) : 44100;
     m_impl->vf_open = true;
+    m_impl->eofReached = false;
+    m_impl->playingFromPlaylist = true;
     m_paused = false;
 
     ndspChnReset(0);
@@ -290,8 +327,8 @@ void AudioPlayer::playTrackIndex(int index) {
     mix[1] = 0.78f;
     ndspChnSetMix(0, mix);
 
-    m_impl->fillBgmBuffer(0);
-    m_impl->fillBgmBuffer(1);
+    m_impl->fillBgmBuffer(0, m_autoAdvance);
+    m_impl->fillBgmBuffer(1, m_autoAdvance);
 #endif
 }
 
@@ -315,6 +352,9 @@ void AudioPlayer::stopBgm() {
 #ifdef ENABLE_OGG_AUDIO
     if (!m_initialized || !m_impl) return;
     ndspChnWaveBufClear(0);
+    m_impl->bgmWaveBuf[0].status = NDSP_WBUF_FREE;
+    m_impl->bgmWaveBuf[1].status = NDSP_WBUF_FREE;
+    m_impl->eofReached = false;
     if (m_impl->vf_open) {
         ov_clear(&m_impl->vf);
         m_impl->vf_open = false;
@@ -357,9 +397,16 @@ void AudioPlayer::playSfx(const std::string& sfxName) {
 void AudioPlayer::update() {
 #ifdef ENABLE_OGG_AUDIO
     if (!m_initialized || !m_impl || !m_impl->vf_open || m_paused) return;
+    if (m_impl->eofReached) {
+        auto isIdle = [](u8 st) { return st == NDSP_WBUF_DONE || st == NDSP_WBUF_FREE; };
+        if (isIdle(m_impl->bgmWaveBuf[0].status) && isIdle(m_impl->bgmWaveBuf[1].status)) {
+            playTrackIndex(m_currentTrackIdx + 1);
+        }
+        return;
+    }
     for (int i = 0; i < 2; ++i) {
         if (m_impl->bgmWaveBuf[i].status == NDSP_WBUF_DONE) {
-            m_impl->fillBgmBuffer(i);
+            m_impl->fillBgmBuffer(i, m_autoAdvance);
         }
     }
 #endif

@@ -70,6 +70,7 @@ void TitleScene::enterMainMenu(AssetLoader& assets, AudioPlayer& audio) {
     assets.getSprite("cursor_spr", true);
     assets.getSprite("plus_button", true);
 
+    audio.setAutoAdvance(false);
     audio.playBgm("welcome_to_valhalla");
 }
 
@@ -83,6 +84,7 @@ void TitleScene::startIntroCutscene(AssetLoader& assets, AudioPlayer& audio) {
 
     assets.getSprite("city_backdrop", false);
     assets.getSprite("city_front", false);
+    audio.setAutoAdvance(false);
     audio.playBgm("introsong");
 }
 

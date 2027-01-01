@@ -117,6 +117,7 @@ void RoomScene::enter(int day, AssetLoader& assets, AudioPlayer& audio) {
     assets.clearTransient();
     assets.getSprite("jillroom_default_spr_cn", false);
     assets.getSprite("tablet_bg1_spr", false);
+    audio.setAutoAdvance(false);
     audio.playBgm("safe_haven");
 }
 
@@ -327,6 +328,7 @@ RoomAction RoomScene::update(
                 m_page = TabletPage::APP_LIST;
                 audio.playSfx("buttonclick");
             } else {
+                audio.setAutoAdvance(true);
                 audio.nextTrack();
                 audio.playSfx("jukechange");
                 showToast("曲目：" + audio.currentTrackTitle(), 1.6f);

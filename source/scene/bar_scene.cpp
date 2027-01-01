@@ -78,6 +78,7 @@ bool BarScene::startScenario(
         m_subPhase = BarSubPhase::PLAYING;
     }
 
+    audio.setAutoAdvance(dayIndex != DAY_EPILOGUES && dayIndex != DAY_ANNA_INTRO);
     if (autoPlayBgm) {
         if (dayIndex == DAY_ANNA_INTRO) audio.stopBgm();
         else if (dayIndex == DAY_TUTORIAL) audio.playBgm("commencing_simulation");
@@ -366,6 +367,7 @@ BarResult BarScene::update(
             assets.getSprite("credits_cn_1", false);
             m_subPhase = BarSubPhase::CREDITS;
             m_creditsScroll = -220.0f;
+            audio.setAutoAdvance(false);
             audio.playBgm("until_we_meet_again");
             return res;
         }
@@ -385,6 +387,7 @@ BarResult BarScene::update(
             m_subPhase = BarSubPhase::RESULTS;
             m_subTimer = 0.0f;
             m_fadeAlpha = 1.0f;
+            audio.setAutoAdvance(false);
             audio.playBgm("final_result");
             return res;
         }

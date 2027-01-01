@@ -485,8 +485,13 @@ MixerAction MixerUI::update(
             int idx = m_jukePage * 6 + row;
             if (idx >= totalTracks) break;
             if (hitRect(tx, ty, 8, 50 + row * 25, BOT_W - 16, 23)) {
-                audio.playTrackIndex(idx);
-                audio.playSfx("jukeselect");
+                if (idx == audio.currentTrackIndex()) {
+                    if (audio.isPaused()) audio.togglePause();
+                } else {
+                    audio.setAutoAdvance(true);
+                    audio.playTrackIndex(idx);
+                    audio.playSfx("jukeselect");
+                }
                 return act;
             }
         }

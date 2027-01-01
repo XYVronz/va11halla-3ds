@@ -26,6 +26,8 @@ public:
     void prevTrack();
     void togglePause();
     void stopBgm();
+    void setAutoAdvance(bool enabled) { m_autoAdvance = enabled; }
+    bool isAutoAdvance() const { return m_autoAdvance; }
 
     // SFX 多通道并发播放与开关
     void playSfx(const std::string& sfxName);
@@ -51,6 +53,7 @@ private:
     bool m_initialized = false;
     bool m_paused = false;
     bool m_sfxEnabled = false;
+    bool m_autoAdvance = true;
 
 #ifdef ENABLE_OGG_AUDIO
     struct Impl;
