@@ -322,7 +322,7 @@ void MinigameScene::renderTop(AssetLoader& assets, const BitmapFont& font) {
             font.drawText(140, 96, 0.85f, COL_RED, "GAME OVER");
         }
         char sc[64];
-        std::snprintf(sc, sizeof(sc), "最终得分：%d  |  最高分：%d  (按A重玩 / B返回)", m_score, m_highScore);
+        std::snprintf(sc, sizeof(sc), "得分：%d  |  最高分：%d", m_score, m_highScore);
         C2D_DrawRectSolid(0, 214, 0.85f, TOP_W, 26, C2D_Color32(0x0B, 0x06, 0x16, 0xE0));
         font.drawText((TOP_W - font.measureWidth(sc)) * 0.5f, 221, 0.90f, COL_GOLD, sc);
         return;
@@ -404,7 +404,7 @@ void MinigameScene::renderBottom(const BitmapFont& font) {
     std::snprintf(s1, sizeof(s1), "当前得分：%d", m_score);
     std::snprintf(s2, sizeof(s2), "历史最高：%d", m_highScore);
     std::snprintf(s3, sizeof(s3), "波次：Wave %d   %s", m_wave, m_bossActive ? "[BOSS 战!]" : "");
-    std::snprintf(s4, sizeof(s4), "脉冲炸弹 [B]：%d 枚", m_bombs);
+    std::snprintf(s4, sizeof(s4), "脉冲炸弹：%d 枚", m_bombs);
 
     font.drawText(28, 44, 0.3f, COL_WHITE, s1);
     font.drawText(28, 64, 0.3f, COL_GOLD, s2);
@@ -416,11 +416,10 @@ void MinigameScene::renderBottom(const BitmapFont& font) {
         C2D_DrawRectSolid(96 + i * 24, 106, 0.3f, 20, 12, (i < m_hp) ? COL_GREEN : C2D_Color32(0x36, 0x26, 0x46, 0xFF));
     }
     font.drawText(28, 128, 0.3f, COL_CYAN, s4);
-    font.drawText(28, 152, 0.3f, COL_DIM, "摇杆/方向键移动 | A/Y连射 | B清屏炸弹");
 
     // 底部按钮
     C2D_DrawRectSolid(16, 192, 0.2f, 138, 36, C2D_Color32(0x22, 0x5A, 0x7A, 0xFF));
-    const char* b1 = m_gameOver ? "再来一局 [A]" : (m_paused ? "继续游戏" : "暂停游戏");
+    const char* b1 = m_gameOver ? "再来一局" : (m_paused ? "继续游戏" : "暂停游戏");
     font.drawText(16 + (138 - font.measureWidth(b1)) * 0.5f, 204, 0.35f, COL_WHITE, b1);
 
     C2D_DrawRectSolid(166, 192, 0.2f, 138, 36, C2D_Color32(0x52, 0x20, 0x34, 0xFF));

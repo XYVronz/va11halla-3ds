@@ -502,9 +502,7 @@ void RoomScene::renderTop(AssetLoader& assets, const BitmapFont& font, int day, 
     std::vector<BitmapFont::ColorSpan> spans = { { dialogTxt, COL_WHITE } };
     font.drawRichWrapped(bx + 6.0f, by + 4.0f, 0.50f, bw - 12.0f, spans, -1, 2);
 
-    // 最底部原版极简信息行（左侧触屏提示，右侧纯白存款 $XXX）
-    font.drawText(bx, 226.0f, 0.50f, COL_DIM, "点下屏 [上班->] 前往酒吧");
-
+    // 最底部原版纯白存款 $XXX
     char monBuf[32];
     std::snprintf(monBuf, sizeof(monBuf), "存款：$%d", money);
     font.drawText(bx + bw - font.measureWidth(monBuf), 226.0f, 0.50f, COL_WHITE, monBuf);
@@ -537,8 +535,6 @@ void RoomScene::renderBottom(
         if (const VTexSprite* lockIc = assets.getSprite("candado_spr", true)) {
             C2D_DrawImageAt(lockIc->image, TAB_X + 84, TAB_Y + 132, 0.25f, nullptr, 1.0f, 1.0f);
         }
-        const char* tip = "点击屏幕解锁手机";
-        font.drawText(TAB_X + (TAB_W - font.measureWidth(tip)) * 0.5f, TAB_Y + 174, 0.25f, COL_CYAN, tip);
     } else if (m_page == TabletPage::HOME) {
         // 1:1 复刻原版 PC 平板主屏：品红条纹壁纸 + 4 行 100% 原生 51px 无缩放磁贴（杜绝 3DS LL 缩字发糊！）
         C2D_DrawRectSolid(TAB_X, TAB_Y, 0.08f, TAB_W, TAB_H, C2D_Color32(0x8E, 0x14, 0x48, 0xFF));
@@ -738,13 +734,6 @@ void RoomScene::renderBottom(
     // 仅当购入“杂乱的游戏卡带”(item 4) 后，才在房间解锁 Model Warrior Julianne 小游戏入口
     if (ownedItems & (1u << 4)) {
         font.drawText(268, 112, 0.65f, COL_GOLD, "小游戏");
-    }
-
-    // 左侧中段：若是阅读器提示“可手滑”
-    if (m_page == TabletPage::APP_READER) {
-        font.drawText(7, 88,  0.65f, COL_CYAN, "可手滑");
-        font.drawText(7, 104, 0.65f, COL_DIM,  "或↑↓");
-        font.drawText(7, 120, 0.65f, COL_DIM,  "滚动");
     }
 
     if (m_toastTimer > 0.0f && !m_toastMsg.empty()) {

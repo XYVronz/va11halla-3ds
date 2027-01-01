@@ -457,35 +457,23 @@ void TitleScene::renderBottom(
     }
 
     if (m_phase == TitlePhase::SPLASH_SNACK) {
-        if (std::fmod(m_timer, 1.0f) < 0.65f) {
-            const char* tip = "点击屏幕或按 A 继续游戏";
-            font.drawText((BOT_W - font.measureWidth(tip)) * 0.5f, 114, 0.3f, COL_WHITE, tip);
-        }
         return;
     }
 
     if (m_phase == TitlePhase::INTRO_CUTSCENE) {
-        char prog[32];
-        std::snprintf(prog, sizeof(prog), "序幕动画  %d / 9", m_introStep + 1);
-        font.drawText((BOT_W - font.measureWidth(prog)) * 0.5f, 84, 0.3f, COL_DIM, prog);
-
-        const char* t1 = "点击此处或按 A 推进旁白";
-        font.drawText((BOT_W - font.measureWidth(t1)) * 0.5f, 112, 0.3f, COL_WHITE, t1);
-
-        C2D_DrawRectSolid(76, 198, 0.2f, 168, 28, COL_PANEL);
-        C2D_DrawRectSolid(76, 198, 0.25f, 168, 1, COL_BORDER);
-        const char* sk = "跳过开场动画 [B]";
-        font.drawText((BOT_W - font.measureWidth(sk)) * 0.5f, 206, 0.3f, COL_DIM, sk);
+        C2D_DrawRectSolid(112, 200, 0.2f, 96, 26, COL_PANEL);
+        C2D_DrawRectSolid(112, 200, 0.25f, 96, 1, COL_BORDER);
+        const char* sk = "跳过";
+        font.drawText((BOT_W - font.measureWidth(sk)) * 0.5f, 207, 0.3f, COL_DIM, sk);
         return;
     }
 
     // 主菜单下屏 (PHASE_MAIN_MENU)
     if (m_sub == TitleSubMenu::NONE) {
-        // 左上角原版蓝色 + 图标（点开 DLC 序章 / 番外 / 结局 / 小游戏）
+        // 左上角原版蓝色 + 图标
         if (const VTexSprite* plus = assets.getSprite("plus_button", true)) {
             C2D_DrawImageAt(plus->image, 14.0f, 14.0f, 0.3f, nullptr, 1.0f, 1.0f);
         }
-        font.drawText(34, 15, 0.3f, C2D_Color32(0x46, 0x76, 0xB8, 0xFF), "番外/DLC");
 
         // 中央横排 4 项：完全复刻原版“新游戏 | 读取 | 设置 | 退出”+ 选中亮金 + 像素手套光标
         const char* items[4] = { "新游戏", "读取", "设置", "退出" };
@@ -507,7 +495,7 @@ void TitleScene::renderBottom(
         const char* copy = "©2016 Sukeban Games - Published by Ysbryd Games";
         font.drawText((BOT_W - font.measureWidth(copy)) * 0.5f, 206, 0.3f, COL_WHITE, copy);
     } else if (m_sub == TitleSubMenu::LOAD) {
-        const char* hdr = "读取存档（按 B 返回）";
+        const char* hdr = "读取存档";
         font.drawText((BOT_W - font.measureWidth(hdr)) * 0.5f, 10, 0.3f, COL_GOLD, hdr);
 
         const char* names[4] = { "自动存档", "存档位 1", "存档位 2", "存档位 3" };
@@ -522,9 +510,9 @@ void TitleScene::renderBottom(
 
         C2D_DrawRectSolid(90, 200, 0.2f, 140, 30, COL_PANEL);
         C2D_DrawRectSolid(90, 200, 0.25f, 140, 1, COL_BORDER);
-        font.drawText(134, 209, 0.3f, COL_WHITE, "返回 [B]");
+        font.drawText(146, 209, 0.3f, COL_WHITE, "返回");
     } else if (m_sub == TitleSubMenu::SETTINGS) {
-        const char* hdr = "游戏设置（按 B 返回）";
+        const char* hdr = "游戏设置";
         font.drawText((BOT_W - font.measureWidth(hdr)) * 0.5f, 10, 0.3f, COL_GOLD, hdr);
 
         auto drawRow = [&](int y, int h, const std::string& txt, uint32_t col) {
@@ -533,16 +521,16 @@ void TitleScene::renderBottom(
             font.drawText(36, y + (h - 12) * 0.5f, 0.3f, COL_WHITE, txt);
         };
 
-        drawRow(38, 34, std::string("调酒与按钮 SFX 音效：") + (audio.isSfxEnabled() ? "开启" : "关闭"), COL_CYAN);
-        drawRow(80, 34, std::string("新游戏开场过场动画：") + (m_skipIntro ? "直接跳过" : "完整播放"), COL_GOLD);
-        drawRow(122, 34, "直达 Jill 公寓（商店 / 手机 / 选天）", COL_ACCENT);
-        drawRow(164, 30, "当前音乐：" + audio.currentTrackTitle() + " (点切歌)", COL_DIM);
+        drawRow(38, 34, std::string("音效：") + (audio.isSfxEnabled() ? "开启" : "关闭"), COL_CYAN);
+        drawRow(80, 34, std::string("开场动画：") + (m_skipIntro ? "跳过" : "播放"), COL_GOLD);
+        drawRow(122, 34, "进入 Jill 公寓", COL_ACCENT);
+        drawRow(164, 30, "音乐：" + audio.currentTrackTitle(), COL_DIM);
 
         C2D_DrawRectSolid(90, 202, 0.2f, 140, 28, COL_PANEL);
         C2D_DrawRectSolid(90, 202, 0.25f, 140, 1, COL_BORDER);
-        font.drawText(134, 210, 0.3f, COL_WHITE, "返回 [B]");
+        font.drawText(146, 210, 0.3f, COL_WHITE, "返回");
     } else if (m_sub == TitleSubMenu::EXTRAS) {
-        const char* hdr = "+ 扩展内容：DLC 序章 / 番外 / 结局 / 小游戏";
+        const char* hdr = "扩展内容";
         font.drawText((BOT_W - font.measureWidth(hdr)) * 0.5f, 10, 0.3f, COL_CYAN, hdr);
 
         const char* names[6] = {
@@ -570,7 +558,7 @@ void TitleScene::renderBottom(
 
         C2D_DrawRectSolid(90, 202, 0.2f, 140, 28, COL_PANEL);
         C2D_DrawRectSolid(90, 202, 0.25f, 140, 1, COL_BORDER);
-        font.drawText(134, 210, 0.3f, COL_WHITE, "返回 [B]");
+        font.drawText(146, 210, 0.3f, COL_WHITE, "返回");
     }
 
     if (m_fadeAlpha > 0.01f) {

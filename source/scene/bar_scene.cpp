@@ -474,7 +474,7 @@ BarResult BarScene::update(
 void BarScene::renderHistoryOverlay(const BitmapFont& font) {
     C2D_DrawRectSolid(8, 12, 0.80f, TOP_W - 16, TOP_H - 24, C2D_Color32(0x0B, 0x06, 0x16, 0xF2));
     C2D_DrawRectSolid(8, 12, 0.82f, TOP_W - 16, 2, C2D_Color32(0x56, 0xF0, 0xFF, 0xFF));
-    font.drawText(16, 18, 0.85f, C2D_Color32(0x56, 0xF0, 0xFF, 0xFF), "对话记录（方向键上下翻阅，L / B 关闭）");
+    font.drawText(16, 18, 0.85f, C2D_Color32(0x56, 0xF0, 0xFF, 0xFF), "对话记录");
 
     const auto& hist = m_vm.history();
     if (hist.empty()) {
@@ -525,10 +525,6 @@ void BarScene::renderResultsScreen(AssetLoader& assets, const BitmapFont& font) 
     }
     C2D_DrawRectSolid(64, 150, 0.35f, TOP_W - 128, 1, C2D_Color32(0x52, 0x3A, 0x7A, 0xFF));
     font.drawText(68, 158, 0.4f, C2D_Color32(0x52, 0xE6, 0x8A, 0xFF), l5);
-
-    const char* tip = m_rentFailed ? "按 A 继续"
-                    : (d == DAY_MAX_MAIN ? "按 A 进入结局后日谈" : "按 A 回到公寓休息");
-    font.drawText((TOP_W - font.measureWidth(tip)) * 0.5f, 186, 0.4f, C2D_Color32(0xFF, 0xD8, 0x5A, 0xFF), tip);
 }
 
 void BarScene::renderTop(AssetLoader& assets, const BitmapFont& font, const AudioPlayer& audio) {
@@ -563,9 +559,6 @@ void BarScene::renderTop(AssetLoader& assets, const BitmapFont& font, const Audi
         if (const VTexSprite* bk = assets.getSprite("break_bg1", false)) {
             C2D_DrawImageAt(bk->image, 0.0f, 0.0f, 0.1f, nullptr, 1.0f, 1.0f);
         }
-        C2D_DrawRectSolid(0, 206, 0.4f, TOP_W, 34, C2D_Color32(0x08, 0x05, 0x12, 0xD8));
-        const char* t = "中场休息 · 在后台稍作喘息（按 A 回到吧台继续营业）";
-        font.drawText((TOP_W - font.measureWidth(t)) * 0.5f, 217, 0.5f, C2D_Color32(0xF5, 0xF5, 0xFA, 0xFF), t);
     } else if (m_subPhase == BarSubPhase::RESULTS) {
         // 4. 原版下班工资条结算屏
         renderResultsScreen(assets, font);
@@ -708,11 +701,6 @@ void BarScene::renderTop(AssetLoader& assets, const BitmapFont& font, const Audi
                         proc += r.blended ? " 调和>5s" : " 调制";
                         fspans.push_back({ proc, C2D_Color32(0xFF, 0xD8, 0x5A, 0xFF) });
                         font.drawRichWrapped(boxX + 8.0f, boxY + boxH - 16.0f, 0.76f, boxW - 16.0f, fspans, -1, 1);
-                    } else if (!m_distracted && !m_vm.orderHint().empty()) {
-                        std::string h = m_vm.orderHint();
-                        int hw = font.measureWidth(h);
-                        font.drawText(boxX + boxW - hw - 8.0f, boxY + boxH - 16.0f, 0.75f,
-                                      C2D_Color32(0x88, 0x92, 0xAA, 0xFF), h);
                     }
                 } else if (std::fmod(m_arrowBlink, 0.8f) < 0.45f) {
                     if (const VTexSprite* arr = assets.getSprite("spr_textbox_arrow", true)) {
@@ -739,19 +727,9 @@ void BarScene::renderBottom(
     const AudioPlayer& audio,
     const SaveSystem& saves
 ) {
-    // 过场卡 / 休息 / 结算 / 片尾期间下屏保持极简纯黑沉浸（不露杂乱调酒器！）
+    // 过场卡 / 休息 / 结算 / 片尾期间下屏保持纯黑沉浸
     if (m_subPhase != BarSubPhase::PLAYING) {
         C2D_DrawRectSolid(0, 0, 0.0f, BOT_W, BOT_H, C2D_Color32(0x00, 0x00, 0x00, 0xFF));
-        if (m_subPhase == BarSubPhase::BREAK_TIME) {
-            const char* t = "中场休息中 · 点击或按 A 回到吧台";
-            font.drawText((BOT_W - font.measureWidth(t)) * 0.5f, 112, 0.3f, C2D_Color32(0x9A, 0x8E, 0xB5, 0xFF), t);
-        } else if (m_subPhase == BarSubPhase::RESULTS) {
-            const char* t = "点击屏幕或按 A 继续";
-            font.drawText((BOT_W - font.measureWidth(t)) * 0.5f, 112, 0.3f, C2D_Color32(0x9A, 0x8E, 0xB5, 0xFF), t);
-        } else if (m_subPhase == BarSubPhase::CREDITS) {
-            const char* t = "感谢游玩 VA-11 Hall-A（按 B 返回主菜单）";
-            font.drawText((BOT_W - font.measureWidth(t)) * 0.5f, 112, 0.3f, C2D_Color32(0x9A, 0x8E, 0xB5, 0xFF), t);
-        }
         return;
     }
 
